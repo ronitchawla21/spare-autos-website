@@ -7,8 +7,10 @@
 <meta name="description" content="Spare Autos imports and distributes genuine European car parts: Hella, Textar, ATE, MANN-FILTER, Corteco and more. Stock in Mumbai and Delhi, dispatch across India. Send your part numbers for a quote.">
 <meta property="og:title" content="Spare Autos | Genuine European Car Parts">
 <meta property="og:description" content="Brakes, filtration, suspension, engine and sealing parts for Mercedes-Benz, BMW, Audi, VW, Volvo, Land Rover and Porsche. Mumbai &amp; Delhi.">
-<meta property="og:image" content="assets/stock/hero-amg.webp">
+<meta property="og:image" content="https://ronitchawla21.github.io/spare-autos-website/assets/stock/hero-amg.webp">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://ronitchawla21.github.io/spare-autos-website/">
+<link rel="canonical" href="https://ronitchawla21.github.io/spare-autos-website/">
 <meta name="theme-color" content="#0b0b0d">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -74,7 +76,7 @@
           <label class="sel"><span>Part group</span><select id="v-group"><option value="">Any part</option><option>Brake pads</option><option>Brake discs</option><option>Oil filter</option><option>Air filter</option><option>Cabin filter</option><option>Fuel filter</option><option>Engine mount</option><option>Control arm / links</option><option>Air suspension</option><option>Oil seals &amp; gaskets</option><option>Sensors</option></select></label>
         </div>
         <button class="btn block" type="button" id="v-add">Add to quote list <span class="arrow" aria-hidden="true">→</span></button>
-        <p class="finder-note">Add your VIN at checkout and we'll confirm exact fitment.</p>
+        <p class="finder-note">Add your VIN in the enquiry form and we'll confirm exact fitment.</p>
       </div>
       <div class="pane" role="tabpanel" id="pane-number" aria-labelledby="tab-number" hidden>
         <label class="sel"><span>OE or brand part number</span><input id="pn-input" placeholder="e.g. HU 7008 z or 13.0460-2785.2" autocomplete="off" spellcheck="false"></label>
@@ -181,7 +183,7 @@
           <div class="tile-body"><span class="num">Group 05 · Service</span><h3>Oils &amp; service</h3><span class="lines">Lubricants · wipers</span></div></a>
       </div>
       <ul class="makes" aria-label="Makes we cover">
-        <li>Mercedes-Benz</li><li>BMW</li><li>Audi</li><li>Volkswagen</li><li>Porsche</li><li>Volvo</li><li>Land Rover</li><li>Jaguar</li><li>Mini</li>
+        <li>Mercedes-Benz</li><li>BMW</li><li>Audi</li><li>Volkswagen</li><li>Skoda</li><li>Porsche</li><li>Volvo</li><li>Land Rover</li><li>Jaguar</li><li>Mini</li>
       </ul>
     </div>
   </section>
@@ -292,8 +294,8 @@
           <div class="parts" id="s-parts"></div>
         </div>
         <div class="contact-lines">
-          <div><span class="k">Email</span><span class="v">spareautos2025@gmail.com</span></div>
-          <div><span class="k">Phone / WhatsApp</span><span class="v">+91 98101 36444</span></div>
+          <div><span class="k">Email</span><span class="v"><a href="mailto:spareautos2025@gmail.com">spareautos2025@gmail.com</a></span></div>
+          <div><span class="k">Phone / WhatsApp</span><span class="v"><a href="tel:+919810136444">+91 98101 36444</a></span></div>
         </div>
       </div>
 
@@ -304,7 +306,7 @@
         <div class="field"><label for="f-phone">Phone / WhatsApp <span class="req">*</span></label><input id="f-phone" name="phone" type="tel" autocomplete="tel" required></div>
         <div class="field full"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email"></div>
         <div class="field"><label for="f-make">Vehicle make</label>
-          <select id="f-make" name="make"><option value="">Select</option><option>Mercedes-Benz</option><option>BMW</option><option>Audi</option><option>Volkswagen</option><option>Porsche</option><option>Volvo</option><option>Land Rover</option><option>Jaguar</option><option>Mini</option><option>Other</option></select></div>
+          <select id="f-make" name="make"><option value="">Select</option><option>Mercedes-Benz</option><option>BMW</option><option>Audi</option><option>Volkswagen</option><option>Skoda</option><option>Porsche</option><option>Volvo</option><option>Land Rover</option><option>Jaguar</option><option>Mini</option><option>Other</option></select></div>
         <div class="field"><label for="f-model">Model &amp; year</label><input id="f-model" name="model" placeholder="e.g. C-Class W205, 2018"></div>
         <div class="field full"><label for="f-vin">VIN / chassis number <span class="opt">(optional, helps us confirm fitment)</span></label><input id="f-vin" name="vin" autocomplete="off" spellcheck="false" maxlength="17" placeholder="17 characters, e.g. WDD2050042F123456"></div>
         <div class="field full"><label for="f-parts">Part numbers &amp; quantities <span class="req">*</span></label><textarea id="f-parts" name="parts" placeholder="One per line, e.g.&#10;13.0460-2785.2 × 2&#10;HU 7008 z × 10" required></textarea></div>
@@ -357,8 +359,8 @@
       <a class="brand" href="#top"><img src="assets/logo.webp" alt="" width="46" height="46"><span class="brand-name">Spare Autos<small>OEM &amp; Aftermarket Parts</small></span></a>
       <p style="margin-top:14px;max-width:40ch">We import and distribute genuine European car parts for workshops, retailers and dealers across India.</p>
     </div>
-    <div><h4>Explore</h4><ul><li><a href="#brands">Brands</a></li><li><a href="#parts">Parts</a></li><li><a href="#why">Why us</a></li><li><a href="#enquiry">Get a quote</a></li></ul></div>
-    <div><h4>Contact</h4><ul><li>spareautos2025@gmail.com</li><li><a href="tel:+919810136444">+91 98101 36444</a></li><li>KH. No. 1193, Front Portion, 1st Floor,<br>Village Bhalswa, Delhi 110033</li></ul></div>
+    <div><h4>Explore</h4><ul><li><a href="#brands">Brands</a></li><li><a href="#parts">Parts</a></li><li><a href="#catalogue">Catalogue</a></li><li><a href="#why">Why us</a></li><li><a href="#locations">Locations</a></li><li><a href="#faq">FAQ</a></li><li><a href="#enquiry">Get a quote</a></li></ul></div>
+    <div><h4>Contact</h4><ul><li><a href="mailto:spareautos2025@gmail.com">spareautos2025@gmail.com</a></li><li><a href="tel:+919810136444">+91 98101 36444</a></li><li>KH. No. 1193, Front Portion, 1st Floor,<br>Village Bhalswa, Delhi 110033</li></ul></div>
     <div class="legal"><span>© <span id="yr">2026</span> Spare Autos. Brand names belong to their respective owners.</span><span>Photos: Unsplash (see assets/stock/CREDITS.json)</span></div>
   </div>
 </footer>
@@ -398,6 +400,6 @@
   <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18.2a8.2 8.2 0 01-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1112 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 01-3.3-2.9c-.3-.4.3-.4.7-1.3a.5.5 0 000-.4c0-.1-.6-1.4-.8-1.9s-.4-.4-.6-.4h-.5a1 1 0 00-.7.3 3 3 0 00-.9 2.2 5.2 5.2 0 001.1 2.7 11.8 11.8 0 004.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 001.8-1.2 2.2 2.2 0 00.1-1.2c0-.2-.2-.2-.5-.3z"/></svg>
 </a>
 
-<script src="script.js?v=4"></script>
+<script src="script.js?v=5"></script>
 </body>
 </html>
