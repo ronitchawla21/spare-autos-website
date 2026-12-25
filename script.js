@@ -276,6 +276,7 @@
     });
     function select(i) {
       tabs.forEach(function (t, j) { t.setAttribute('aria-selected', i === j ? 'true' : 'false'); t.tabIndex = i === j ? 0 : -1; $('#' + t.getAttribute('aria-controls')).hidden = i !== j; });
+      finder.style.setProperty('--tab', i);
     }
     var V = SA.vehicles || {};
     var mk = $('#v-make'), md = $('#v-model'), yy = $('#v-year'), gp = $('#v-group');
@@ -372,7 +373,8 @@
       var pages = Math.max(1, Math.ceil(matches.length / PER));
       if (page > pages) page = pages;
       data.forEach(function (d) { d.el.hidden = true; });
-      matches.slice((page - 1) * PER, page * PER).forEach(function (d) { d.el.hidden = false; });
+      matches.slice((page - 1) * PER, page * PER).forEach(function (d, k) { d.el.hidden = false; d.el.style.setProperty('--r', k); });
+      var tb = $('#parts-body'); if (tb) { tb.classList.remove('deal'); void tb.offsetWidth; tb.classList.add('deal'); }
       countEl.innerHTML = '<b>' + matches.length + '</b> of ' + data.length + ' part lines';
       emptyEl.hidden = matches.length > 0;
       $('#parts-table').hidden = matches.length === 0;

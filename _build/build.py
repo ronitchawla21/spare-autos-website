@@ -6,7 +6,7 @@ from urllib.parse import quote, quote_plus
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.dirname(HERE)   # the website folder (this script lives in website/_build)
 BASE = 'https://ronitchawla21.github.io/spare-autos-website/'   # change here when a custom domain is set up
-VER = '6'
+VER = '8'
 PHONE = '+91 98101 36444'
 TEL = '+919810136444'
 WA = '919810136444'
@@ -284,12 +284,13 @@ def head(page, title, desc, img='hero.webp', extra_ld=None, noindex=False):
 <meta property="og:image" content="{BASE}assets/img/{img}">
 <meta property="og:locale" content="en_IN">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0e1012">
+<meta name="theme-color" content="#13181D">
+<meta name="view-transition" content="same-origin">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/logo.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,300..900;1,100,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="styles.css?v={VER}">
 {ld}
 </head>
@@ -439,6 +440,7 @@ def overlays(home=False):
 <a class="wa-float" href="https://wa.me/{WA}" target="_blank" rel="noopener" aria-label="Chat with Spare Autos on WhatsApp">{I["wa"]}</a>
 <script>window.SA_CONFIG={json.dumps(cfg, ensure_ascii=False, separators=(",", ":"))};</script>
 <script src="script.js?v={VER}" defer></script>
+<script src="fx.js?v={VER}" defer></script>
 </body>
 </html>
 '''
@@ -450,6 +452,7 @@ def page_hero(title_html, lede, crumbs, img, ctas='', facts=None, eyebrow=''):
         fx = '<div class="ph-facts">' + ''.join(f'<div><b>{v}</b><span>{e(k)}</span></div>' for v, k in facts) + '</div>'
     return f'''<section class="page-hero on-dark">
   <div class="ph-media"><img src="assets/img/{img}" alt="" fetchpriority="high"></div>
+  <div class="ph-art" aria-hidden="true">{blueprint("small")}</div>
   <div class="wrap">
     <nav aria-label="Breadcrumb"><ol class="crumbs">{cr}</ol></nav>
     {f'<span class="eyebrow">{eyebrow}</span>' if eyebrow else ''}
@@ -484,7 +487,7 @@ def part_row(p):
 
 def line_card(p):
     fit = p['fits'] or (' / '.join(p['makes']) if p['makes'] else 'Ask us for fitment')
-    return (f'<article class="line-card"><div class="lc-top"><span class="lc-brand">{e(p["brand"])}</span>{avail(p)}</div>'
+    return (f'<article class="line-card spot"><div class="lc-top"><span class="lc-brand">{e(p["brand"])}</span>{avail(p)}</div>'
             f'<div class="lc-pn">{e(p["pn"])}</div><div class="lc-desc">{e(p["desc"])}{(" · " + e(p["pos"])) if p["pos"] else ""}</div>'
             f'<div class="lc-fit">{e(", ".join(p["makes"]) or "")}{" · " if p["makes"] and p["fits"] else ""}{e(p["fits"][:70])}</div>'
             f'{add_btn(p, "btn small ghost")}</article>')
@@ -499,7 +502,7 @@ def trust_strip():
     return '<div class="trust"><div class="wrap trust-row">' + ''.join(f'<div>{I[i]}<div><b>{t}</b><span>{s}</span></div></div>' for i, t, s in items) + '</div></div>'
 
 def cta_band(title_html, text, img, primary, secondary=''):
-    return f'''<div class="cta-band reveal"><img src="assets/img/{img}" alt="" loading="lazy"><span class="eyebrow" style="color:var(--gold)">Spare Autos</span><h2>{title_html}</h2><p>{text}</p><div class="hero-ctas">{primary}{secondary}</div></div>'''
+    return f'''<div class="cta-band reveal"><img src="assets/img/{img}" alt="" loading="lazy"><h2>{title_html}</h2><p>{text}</p><div class="hero-ctas">{primary}{secondary}</div></div>'''
 
 def download_cards(compact=False):
     cards = [
@@ -532,6 +535,8 @@ def enquiry_form(fid='enquiry-form'):
 </form>'''
 
 def write(name, content):
+    content = re.sub(r'\s*<span aria-hidden="true">→</span>', '', content)
+    content = re.sub(r' →(?=</a>|</button>|</span>)', '', content)
     with open(os.path.join(OUT, name), 'w') as f:
         f.write(re.sub(r'\n\s*\n+', '\n', content))
 
@@ -547,41 +552,148 @@ def fast_movers():
                 picks.append(p); seen.add(key); break
     return picks[:8]
 
+def blueprint(variant='hero'):
+    """Technical line drawing of a cross-drilled brake disc with a twin-piston caliper and an
+    exploded pad. Thin non-scaling strokes keep it crisp at any size. The rotor group turns (fx.js)."""
+    import math
+    ns = ' vector-effect="non-scaling-stroke"'
+    pl = ' pathLength="1"'
+    # machining rings on the friction face
+    rings = ''.join(f'<circle r="{r}"{ns}/>' for r in range(222, 326, 9))
+    # drilled holes: 3 staggered rows, 30 groups, offset to form the usual spiral pattern
+    holes = []
+    for k in range(30):
+        base = k / 30 * 2 * math.pi
+        for j, rad in enumerate((246, 272, 298)):
+            a = base + j * 0.055
+            holes.append(f'<circle cx="{rad*math.cos(a):.1f}" cy="{rad*math.sin(a):.1f}" r="5.5"{ns}/>')
+    lugs = ''.join(f'<circle cx="{98*math.cos(k/5*2*math.pi - math.pi/2):.1f}" cy="{98*math.sin(k/5*2*math.pi - math.pi/2):.1f}" r="15"{ns}/>' for k in range(5))
+    small_bolts = ''.join(f'<circle cx="{170*math.cos(k/10*2*math.pi):.1f}" cy="{170*math.sin(k/10*2*math.pi):.1f}" r="3"{ns}/>' for k in range(10))
+    # caliper outline wrapping the disc edge on the right, drawn as one closed path
+    def pt(r, deg):
+        a = math.radians(deg); return f'{r*math.cos(a):.1f},{r*math.sin(a):.1f}'
+    cal = (f'M{pt(268,-40)} A268,268 0 0,1 {pt(268,40)} L{pt(312,46)} '
+           f'Q{pt(372,48)} {pt(392,30)} L{pt(398,12)} L{pt(398,-12)} L{pt(392,-30)} Q{pt(372,-48)} {pt(312,-46)} Z')
+    pistons = f'<circle cx="{pt(352,-17).split(",")[0]}" cy="{pt(352,-17).split(",")[1]}" r="20"{ns}/><circle cx="{pt(352,17).split(",")[0]}" cy="{pt(352,17).split(",")[1]}" r="20"{ns}/>'
+    mounts = f'<circle cx="{pt(300,-52).split(",")[0]}" cy="{pt(300,-52).split(",")[1]}" r="8"{ns}/><circle cx="{pt(300,52).split(",")[0]}" cy="{pt(300,52).split(",")[1]}" r="8"{ns}/>'
+    # exploded brake pad, pulled out along the axis to the right
+    pad = 'M430,-118 Q470,-70 474,0 Q470,70 430,118 L448,124 Q494,72 498,0 Q494,-72 448,-124 Z'
+    dim = ''
+    if variant == 'hero':
+        dim = f'''<g class="bp-dim">
+      <path d="M{pt(352,200)} A352,352 0 0,1 {pt(352,250)}" fill="none"{ns}/>
+      <path d="M{pt(330,200)} L{pt(362,200)} M{pt(330,250)} L{pt(362,250)}"{ns}/>
+      <text x="{pt(378,226).split(",")[0]}" y="{pt(378,226).split(",")[1]}">Ø 330</text>
+      <path d="M512,0 L560,0 M536,-12 L536,12" {ns}/>
+    </g>'''
+    return f'''<svg class="bp bp-{variant}" viewBox="-560 -560 1120 1120" aria-hidden="true" focusable="false">
+  <g class="bp-par" data-par>
+    <g class="bp-axis"><path d="M-540,0 H540 M0,-540 V540"{ns}{pl}/></g>
+    <g class="bp-rotor" data-rotor>
+      <g class="bp-main"><circle r="330"{ns}{pl}/><circle r="214"{ns}{pl}/><circle r="152"{ns}{pl}/><circle r="140"{ns}{pl}/><circle r="54"{ns}{pl}/><circle r="62"{ns}{pl}/></g>
+      <g class="bp-fine">{rings}</g>
+      <g class="bp-holes">{"".join(holes)}</g>
+      <g class="bp-lugs">{lugs}{small_bolts}</g>
+      <path class="bp-mark" d="M0,-330 V-300"{ns}/>
+    </g>
+    <g class="bp-caliper"><path d="{cal}"{ns}{pl}/>{pistons}{mounts}</g>
+    <g class="bp-pad"><path d="{pad}"{ns}/><path d="M400,0 H426" {ns}/></g>
+    {dim}
+  </g>
+</svg>'''
+
+
+def disc_svg():
+    """Ventilated, cross-drilled brake disc with a stationary caliper. The rotor group spins with scroll (fx.js)."""
+    import math
+    grooves = ''.join(f'<circle r="{r:.1f}" />' for r in [112 + i * 2.6 for i in range(30)])
+    holes = []
+    for ring, rad in enumerate((128, 146, 164)):
+        for k in range(18):
+            a = (k / 18) * 2 * math.pi + ring * 0.12
+            holes.append(f'<circle cx="{rad*math.cos(a):.1f}" cy="{rad*math.sin(a):.1f}" r="4.2" />')
+    lugs = ''.join(f'<circle cx="{58*math.cos(k/5*2*math.pi - math.pi/2):.1f}" cy="{58*math.sin(k/5*2*math.pi - math.pi/2):.1f}" r="9" />' for k in range(5))
+    return f'''<svg class="disc" viewBox="-210 -210 420 420" role="img" aria-label="A cross-drilled brake disc with a caliper">
+  <defs>
+    <radialGradient id="dg" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#C3CAD0"/><stop offset=".55" stop-color="#7D868F"/><stop offset="1" stop-color="#4A535C"/></radialGradient>
+    <radialGradient id="hg" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#3A434C"/><stop offset="1" stop-color="#1B2127"/></radialGradient>
+    <linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2BC5E"/><stop offset="1" stop-color="#A86A12"/></linearGradient>
+  </defs>
+  <g class="rotor" data-spin>
+    <circle r="192" fill="url(#dg)"/>
+    <g fill="none" stroke="rgba(255,255,255,.10)" stroke-width=".7">{grooves}</g>
+    <g fill="#1B2127">{''.join(holes)}</g>
+    <circle r="104" fill="url(#hg)" stroke="#59626B" stroke-width="2"/>
+    <circle r="82" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="10"/>
+    <g fill="#0F1317">{lugs}</g>
+    <circle r="32" fill="#0F1317" stroke="#59626B" stroke-width="2"/>
+  </g>
+  <g class="caliper">
+    <path d="M118,-118 C170,-92 205,-40 205,0 C205,40 170,92 118,118 L100,96 C140,72 165,38 165,0 C165,-38 140,-72 100,-96 Z" fill="url(#cg)"/>
+    <rect x="160" y="-34" width="26" height="68" rx="8" fill="#7A4C0C" opacity=".55"/>
+  </g>
+</svg>'''
+
+def words(text):
+    """Wrap each word for the hero line-rise (CSS staggers by --i)."""
+    return ' '.join(f'<span class="w"><span style="--i:{i}">{e(w)}</span></span>' for i, w in enumerate(text.split()))
+
 def home():
-    groups_html = []
+    track_cards = []
     for i, g in enumerate(GROUPS):
-        wide = ' wide' if i < 2 else ''
-        groups_html.append(f'''<a class="group-card{wide} reveal" href="{g["slug"]}.html"><img src="assets/img/{g["img"]}" alt="" loading="lazy"><div class="gc-body"><span class="num">Group {g["num"]}</span><h3>{e(g["name"])}</h3><p>{e(g["short"])}</p><div class="gc-meta"><span>{e(" · ".join(g["brands"]))}</span><span><b>{g["n"]}</b> lines →</span></div></div></a>''')
-    brand_tiles = ''.join(f'''<a class="brand-tile" href="brands.html#{b["slug"]}"><span class="borigin">{b["origin"]}</span>{bmark(b)}<p>{e(b["buy"])}</p><span class="tag {b["tc"]}">{b["tag"]}</span></a>''' for b in BRANDS)
+        track_cards.append(f'''<a class="tcard spot" href="{g["slug"]}.html">
+  <div class="tc-media"><img src="assets/img/{g["img"]}" alt="" loading="lazy" data-depth=".06"></div>
+  <div class="tc-body">
+    <h3>{e(g["name"])}</h3>
+    <p>{e(g["short"])}</p>
+    <dl class="tc-meta"><div><dt>Lines listed</dt><dd>{g["n"]}</dd></div><div><dt>Brands</dt><dd>{e(", ".join(g["brands"][:3]))}</dd></div></dl>
+    <span class="tc-go">See all {e(g["name"].lower())}</span>
+  </div>
+</a>''')
+    track_cards.append(f'''<a class="tcard tcard-end" href="catalogue.html"><div class="tc-body"><h3>All {N} lines in one list</h3><p>Search by part number, brand or vehicle, and add straight to your quote list.</p><span class="tc-go">Open the catalogue</span></div></a>''')
+    brand_tiles = ''.join(f'''<a class="brand-tile spot" data-tilt href="brands.html#{b["slug"]}"><span class="borigin">{b["origin"]}</span>{bmark(b)}<p>{e(b["buy"])}</p><span class="tag {b["tc"]}">{b["tag"]}</span></a>''' for b in BRANDS)
     movers = ''.join(line_card(p) for p in fast_movers())
     faqs = FAQ[0][1][:2] + FAQ[1][1][:1] + FAQ[2][1][:1]
     faq_html = ''.join(f'<details><summary>{e(q)}</summary><p>{a}</p></details>' for q, a in faqs)
+    timeline = [
+        ('1961', 'Ajay Motors opens', 'Amit Chawla\'s grandfather starts supplying parts for German cars. The business grows to around 90 dealers across India.'),
+        ('2025', 'Spare Autos launches', 'A new company from the same family. Mumbai head office opens in Andheri East and the first ATE order lands from Germany.'),
+        ('2026', 'Delhi, and direct imports', 'Delhi branch opens. Authorised Hella distributor; direct accounts with Textar, Zimmermann and Trucktec; MANN-FILTER and Corteco added.'),
+        ('Sep–Dec 2026', 'Frankfurt and Shanghai', 'At Automechanika Frankfurt and Shanghai we met the makers behind our next ranges: radiators, oil coolers, sensors.'),
+    ]
+    tl = ''.join(f'<li data-draw-step><span class="when">{w}</span><h3>{t}</h3><p>{d}</p></li>' for w, t, d in timeline)
+    steps = [
+        ('Send the part number', 'OE or brand number, a photo of the old part, or make, model and VIN. WhatsApp, email or your quote list.'),
+        ('We check fitment', 'Cross-referenced by OE number and VIN, with an alternative brand where one exists.'),
+        ('You get a quote', 'Price, stock location and lead time on WhatsApp, usually the same working day.'),
+        ('We dispatch', 'Packed in the original box and shipped from Mumbai or Delhi with a GST invoice and tracking.'),
+    ]
+    st = ''.join(f'<li data-draw-step><span class="n">{i+1}</span><div><h3>{t}</h3><p>{d}</p></div></li>' for i, (t, d) in enumerate(steps))
     body = f'''
 <section class="hero">
-  <div class="hero-media"><img src="assets/img/hero.webp" alt="Mechanic fitting a new brake disc in a workshop" fetchpriority="high"></div>
+  <div class="hero-art" aria-hidden="true">{blueprint("hero")}</div>
   <div class="wrap hero-inner">
     <div class="hero-grid">
       <div class="hero-copy">
-        <span class="eyebrow" style="color:var(--gold)">Importer &amp; distributor · Mumbai · Delhi</span>
-        <h1>Genuine <span class="outline">European</span> car parts.</h1>
-        <p class="lede">Brake, filter, suspension, engine and sealing parts from Hella, Textar, ATE, MANN-FILTER, Corteco, Zimmermann and more, imported direct from Europe and stocked in Mumbai and Delhi. A family in German car parts since 1961.</p>
+        <h1 class="rise">{words("Genuine European car parts for Indian workshops.")}</h1>
+        <p class="lede">Brakes, filters, suspension, engine mounts and seals from Hella, Textar, ATE, MANN-FILTER, Corteco and Zimmermann. Imported direct, stocked in Mumbai and Delhi, quoted on WhatsApp.</p>
         <div class="hero-ctas">
-          <a class="btn" href="catalogue.html">Search {N} part lines <span aria-hidden="true">→</span></a>
+          <a class="btn magnet" href="catalogue.html"><span>Search <span data-count="{N}">{N}</span> part lines</span></a>
           <a class="btn wa" href="https://wa.me/{WA}" target="_blank" rel="noopener">{I["wa"]} WhatsApp a part list</a>
         </div>
-        <div class="hero-badges"><span>{I["shield"]} Genuine, boxed parts</span><span>{I["receipt"]} GST invoice</span><span>{I["truck"]} Pan-India dispatch</span></div>
       </div>
       <div class="finder" id="finder" aria-labelledby="finder-title">
-        <div class="finder-head"><span class="finder-title" id="finder-title">Find your part</span><span class="finder-live"><i></i>Quotes on WhatsApp</span></div>
+        <div class="finder-head"><span class="finder-title" id="finder-title">Find a part</span><span class="finder-live"><i></i>Replies on WhatsApp</span></div>
         <div class="tabs" role="tablist" aria-label="Search method">
           <button role="tab" id="tab-number" aria-controls="pane-number" aria-selected="true" type="button">Part number</button>
           <button role="tab" id="tab-vehicle" aria-controls="pane-vehicle" aria-selected="false" type="button" tabindex="-1">By vehicle</button>
-          <button role="tab" id="tab-bulk" aria-controls="pane-bulk" aria-selected="false" type="button" tabindex="-1">Bulk list</button>
+          <button role="tab" id="tab-bulk" aria-controls="pane-bulk" aria-selected="false" type="button" tabindex="-1">Paste a list</button>
+          <span class="tab-ink" aria-hidden="true"></span>
         </div>
         <div class="pane" role="tabpanel" id="pane-number" aria-labelledby="tab-number">
           <label class="sel"><span>OE or brand part number</span><input id="pn-input" placeholder="e.g. HU 7008 z or 13.0460-2785.2" autocomplete="off" spellcheck="false"></label>
           <ul class="pn-suggest" id="pn-suggest" aria-label="Matching parts"></ul>
-          <button class="btn block" type="button" id="pn-add">Add to quote list <span aria-hidden="true">→</span></button>
+          <button class="btn block" type="button" id="pn-add">Add to quote list</button>
           <p class="finder-note">Not in our list? Add it anyway and we'll cross-reference it.</p>
         </div>
         <div class="pane" role="tabpanel" id="pane-vehicle" aria-labelledby="tab-vehicle" hidden>
@@ -591,111 +703,109 @@ def home():
             <label class="sel"><span>Year</span><select id="v-year" disabled><option value="">Year</option></select></label>
             <label class="sel"><span>Part group</span><select id="v-group"><option value="">Any part</option><option>Brake pads</option><option>Brake discs</option><option>Oil filter</option><option>Air filter</option><option>Cabin filter</option><option>Fuel filter</option><option>Engine mount</option><option>Control arm / links</option><option>Air suspension</option><option>Oil seals &amp; gaskets</option><option>Sensors</option></select></label>
           </div>
-          <button class="btn block" type="button" id="v-add">Add to quote list <span aria-hidden="true">→</span></button>
+          <button class="btn block" type="button" id="v-add">Add to quote list</button>
           <p class="finder-note">Add your VIN in the enquiry form and we'll confirm exact fitment.</p>
         </div>
         <div class="pane" role="tabpanel" id="pane-bulk" aria-labelledby="tab-bulk" hidden>
-          <label class="sel"><span>Paste a list: one part per line, quantity optional</span><textarea id="bulk-input" rows="5" spellcheck="false" placeholder="HU 7008 z x 10&#10;13.0460-2785.2, 4&#10;92082205 2"></textarea></label>
-          <button class="btn block" type="button" id="bulk-add" style="margin-top:14px">Add all to quote list <span aria-hidden="true">→</span></button>
+          <label class="sel"><span>One part per line, quantity optional</span><textarea id="bulk-input" rows="5" spellcheck="false" placeholder="HU 7008 z x 10&#10;13.0460-2785.2, 4&#10;92082205 2"></textarea></label>
+          <button class="btn block" type="button" id="bulk-add" style="margin-top:14px">Add all to quote list</button>
           <p class="finder-note">Paste straight from your order sheet or Excel.</p>
         </div>
       </div>
     </div>
   </div>
-  <div class="wrap"><div class="hero-stats" role="list">
-    <div class="stat" role="listitem"><b>{N}</b><span>Part lines listed</span></div>
-    <div class="stat" role="listitem"><b>{N_STOCK}</b><span>Usually in stock</span></div>
-    <div class="stat" role="listitem"><b>{NB}</b><span>European brands</span></div>
-    <div class="stat" role="listitem"><b>1961</b><span>Family in German parts since</span></div>
-    <div class="stat" role="listitem"><b>2</b><span>Stocking hubs</span></div>
-  </div></div>
-</section>
-{trust_strip()}
-<div class="logo-strip" aria-label="Brands we supply"><div class="wrap">{''.join(f'<a href="brands.html#{b["slug"]}" title="{e(b["name"])}">{bmark(b)}</a>' for b in BRANDS)}</div></div>
-
-<section id="parts">
-  <div class="wrap">
-    <div class="section-head split">
-      <div><span class="eyebrow">What we supply</span><h2 class="reveal">Five part groups.<br><span class="gold">One supplier.</span></h2></div>
-      <p class="lede reveal">Every line is catalogued by OE and brand part number for Mercedes-Benz, BMW, Audi, VW, Skoda, Volvo, Land Rover, Jaguar, Porsche and Mini.</p>
-    </div>
-    <div class="groups">{''.join(groups_html)}</div>
-  </div>
 </section>
 
-<section class="white" id="brands" style="border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
-  <div class="wrap">
-    <div class="section-head split">
-      <div><span class="eyebrow">The brands we carry</span><h2 class="reveal">Names your<br>customers <span class="gold">trust.</span></h2></div>
-      <p class="lede reveal">We buy from the manufacturer or its official channel in India: genuine boxes, traceable batches and warranty support you can stand behind.</p>
+<div class="logo-strip" aria-label="Brands we supply"><div class="wrap">
+  <p class="ls-note">Bought from the maker or its official India channel</p>
+  <div class="ls-row">{''.join(f'<a href="brands.html#{b["slug"]}" title="{e(b["name"])}">{bmark(b)}</a>' for b in BRANDS)}</div>
+</div></div>
+
+<section class="track-sec dark" data-track id="parts" aria-labelledby="track-title">
+  <div class="track-sticky">
+    <div class="wrap track-head">
+      <h2 id="track-title">Five part groups. One supplier.</h2>
+      <p class="lede">Every line is catalogued by OE and brand number for Mercedes-Benz, BMW, Audi, VW, Skoda, Volvo, Land Rover, Jaguar, Porsche and Mini.</p>
+      <div class="track-meter" aria-hidden="true"><span><b data-track-count>1</b> of {len(GROUPS) + 1}</span><i><s data-track-meter></s></i></div>
     </div>
-    <div class="brand-wall reveal">{brand_tiles}</div>
-    <p style="margin-top:22px"><a class="arrow-link" href="brands.html">What each relationship means, and what we buy from every brand</a></p>
+    <div class="track-view"><div class="track" data-track-inner>{''.join(track_cards)}</div></div>
   </div>
 </section>
 
 <section id="fast-movers">
   <div class="wrap">
     <div class="section-head split">
-      <div><span class="eyebrow">Fast movers</span><h2 class="reveal">Parts workshops<br><span class="gold">reorder most.</span></h2></div>
-      <p class="lede reveal">A few of the lines we keep moving. Add what you need to your quote list and we'll confirm price and stock.</p>
+      <h2>Parts workshops reorder most.</h2>
+      <p class="lede">A few lines we keep moving. Add what you need to your quote list and we'll confirm price and stock.</p>
     </div>
     <div class="lines">{movers}</div>
-    <div class="hero-ctas" style="margin-top:28px"><a class="btn dark-btn" href="catalogue.html">Open the full catalogue <span aria-hidden="true">→</span></a><a class="btn ghost" href="catalogue.html#downloads">{I["download"]} Download PDF catalogue</a></div>
+    <div class="hero-ctas" style="margin-top:28px"><a class="btn dark-btn magnet" href="catalogue.html">Open the full catalogue</a><a class="btn ghost" href="catalogue.html#downloads">{I["download"]} Download the PDF catalogue</a></div>
   </div>
 </section>
 
-<section class="dark">
-  <div class="wrap split">
-    <div class="split-media reveal"><img src="assets/img/shelves.webp" alt="Shelves of boxed parts in a stockroom" loading="lazy"><div class="cap"><b>Can't find it listed?</b> Send the number. Our list is only part of what we can get.</div></div>
+<section class="heritage dark" data-draw aria-labelledby="heritage-title">
+  <div class="wrap heritage-grid">
+    <div class="odo-stage">
+      <div class="odo" data-odo role="img" aria-label="Odometer showing the year, from 1961 to 2026">
+        <div class="odo-digits">{"".join('<span class="drum"><span>' + "".join(f"<i>{d}</i>" for d in list(range(10)) + [0]) + '</span></span>' for _ in range(4))}</div>
+        <div class="odo-foot"><span>Year</span><span data-odo-label>1961</span></div>
+      </div>
+      <p class="odo-cap">Same family, same trade. The year rolls forward as you read the timeline.</p>
+    </div>
     <div>
-      <span class="eyebrow">Hard-to-find parts</span>
-      <h2 class="reveal">Rare part? <span class="gold">We'll track it down.</span></h2>
-      <p class="lede" style="margin-top:18px">Older models, discontinued numbers and low-volume parts are where a good supplier earns its keep. We check our brands, cross-reference OE numbers and ask our suppliers in Europe.</p>
-      <ul class="ticks">
-        <li><div><b>Send a photo or a number</b><span>The old part, its label or the OE number on WhatsApp.</span></div></li>
-        <li><div><b>We cross-reference</b><span>OE and brand numbers, with an alternative brand where one exists.</span></div></li>
-        <li><div><b>Quote with a lead time</b><span>You know the price and the date before you commit.</span></div></li>
-      </ul>
-      <div class="hero-ctas"><a class="btn" href="sourcing.html">How sourcing works <span aria-hidden="true">→</span></a><a class="btn wa" href="{wa_url("Hello Spare Autos, I'm looking for a hard-to-find part. Here's a photo / part number:")}" target="_blank" rel="noopener">{I["wa"]} Send a photo</a></div>
+      <h2 id="heritage-title">Three generations in German car parts.</h2>
+      <p class="lede">Spare Autos is new. The family behind it has been in this trade for over sixty years.</p>
+      <ol class="tl" data-draw-line>{tl}</ol>
+      <p><a class="arrow-link" href="about.html">Read our story</a></p>
     </div>
   </div>
 </section>
 
-<section>
+<section class="white" id="brands">
   <div class="wrap">
-    <div class="section-head center"><span class="eyebrow">How ordering works</span><h2 class="reveal">Three steps from<br>enquiry to <span class="gold">dispatch.</span></h2></div>
-    <div class="steps">
-      <div class="step reveal"><span class="n">1</span><h3>Send part numbers</h3><p>OE or brand numbers like <code>HU 7008 z</code>, or the make, model, year and VIN, by WhatsApp, email or the quote list.</p></div>
-      <div class="step reveal"><span class="n">2</span><h3>Get a quote</h3><p>We confirm fitment, stock location and price, with an alternative brand where one exists.</p></div>
-      <div class="step reveal"><span class="n">3</span><h3>We dispatch</h3><p>Packed and shipped from Mumbai or Delhi with a GST invoice and tracking.</p></div>
+    <div class="section-head split">
+      <h2>Names your customers already trust.</h2>
+      <p class="lede">Genuine boxes, traceable batches and warranty support you can stand behind. Here is how we buy from each brand.</p>
     </div>
+    <div class="brand-wall">{brand_tiles}</div>
+    <p style="margin-top:22px"><a class="arrow-link" href="brands.html">What each relationship means</a></p>
+  </div>
+</section>
+
+<section class="journey" data-draw aria-labelledby="journey-title">
+  <div class="wrap journey-grid">
+    <div class="journey-copy">
+      <h2 id="journey-title">From part number to your counter.</h2>
+      <p class="lede">Most quotes go out the same working day. Rare parts take longer, and we tell you the date before you commit.</p>
+      <div class="hero-ctas"><a class="btn wa" href="{wa_url("Hello Spare Autos, please quote these parts:")}" target="_blank" rel="noopener">{I["wa"]} Start on WhatsApp</a><a class="btn ghost" href="sourcing.html">Hard-to-find parts</a></div>
+    </div>
+    <ol class="steps-line" data-draw-line>{st}</ol>
   </div>
 </section>
 
 <section class="paper-2">
   <div class="wrap">
     <div class="section-head split">
-      <div><span class="eyebrow">Where to find us</span><h2 class="reveal">Two cities.<br><span class="gold">Stock in both.</span></h2></div>
-      <p class="lede reveal">Collect from either hub or have parts shipped to your workshop. Open {HOURS_TEXT}.</p>
+      <h2>Two cities, stock in both.</h2>
+      <p class="lede">Collect from either hub or have parts shipped to your workshop. Open {HOURS_TEXT}.</p>
     </div>
     <div class="locs">
-      <article class="loc reveal"><div class="loc-img"><img src="assets/img/warehouse.webp" alt="Warehouse racking with boxed stock" loading="lazy"></div><div class="loc-body"><span class="role">West · Head office</span><div class="city">Mumbai</div><address>{"<br>".join(MUMBAI_ADDR)}</address><div class="btns"><a class="btn small ghost" href="{maps_link("MIDC Andheri East Mumbai")}" target="_blank" rel="noopener">{I["pin"]} Directions</a><a class="btn small ghost" href="contact.html">Contact details</a></div></div></article>
-      <article class="loc reveal"><div class="loc-img"><img src="assets/img/bins.webp" alt="Stockroom shelves with parts bins" loading="lazy"></div><div class="loc-body"><span class="role">North · Branch</span><div class="city">Delhi</div><address>{"<br>".join(DELHI_ADDR)}</address><div class="btns"><a class="btn small ghost" href="{maps_link(", ".join(DELHI_ADDR))}" target="_blank" rel="noopener">{I["pin"]} Directions</a><a class="btn small ghost" href="contact.html">Contact details</a></div></div></article>
+      <article class="loc"><div class="loc-img"><img src="assets/img/warehouse.webp" alt="Warehouse racking with boxed stock" loading="lazy" data-depth=".05"></div><div class="loc-body"><span class="role">Head office</span><div class="city">Mumbai</div><address>{"<br>".join(MUMBAI_ADDR)}</address><div class="btns"><a class="btn small ghost" href="{maps_link("MIDC Andheri East Mumbai")}" target="_blank" rel="noopener">{I["pin"]} Directions</a><a class="btn small ghost" href="contact.html">Contact details</a></div></div></article>
+      <article class="loc"><div class="loc-img"><img src="assets/img/bins.webp" alt="Stockroom shelves with parts bins" loading="lazy" data-depth=".05"></div><div class="loc-body"><span class="role">Branch</span><div class="city">Delhi</div><address>{"<br>".join(DELHI_ADDR)}</address><div class="btns"><a class="btn small ghost" href="{maps_link(", ".join(DELHI_ADDR))}" target="_blank" rel="noopener">{I["pin"]} Directions</a><a class="btn small ghost" href="contact.html">Contact details</a></div></div></article>
     </div>
   </div>
 </section>
 
 <section>
   <div class="wrap cta-pair">
-    {cta_band('Open a <span class="gold">trade account.</span>', 'For workshops, retailers and dealers: trade pricing, faster quotes with your details on file, and first word on new stock.', 'workshop-wide.webp', '<a class="btn" href="trade-account.html">Apply in two minutes →</a>')}
-    {cta_band('Get the <span class="gold">2026–27 catalogue.</span>', f'All {N} lines by part group and brand, with fitment. Keep it on your phone or print it for the counter.', 'tablet.webp', f'<a class="btn" href="downloads/SpareAutos-Parts-Catalogue-2026-27.pdf" download>{I["download"]} Download PDF</a>', '<a class="btn ghost" href="catalogue.html#downloads">All downloads</a>')}
+    {cta_band('Open a trade account.', 'For workshops, retailers and dealers: trade pricing, faster quotes with your details on file, and first word on new stock.', 'workshop-wide.webp', '<a class="btn magnet" href="trade-account.html">Apply in two minutes</a>')}
+    {cta_band('Get the 2026–27 catalogue.', f'All {N} lines by part group and brand, with fitment. Keep it on your phone or print it for the counter.', 'tablet.webp', f'<a class="btn" href="downloads/SpareAutos-Parts-Catalogue-2026-27.pdf" download>{I["download"]} Download PDF</a>', '<a class="btn ghost" href="catalogue.html#downloads">All downloads</a>')}
   </div>
 </section>
 
-<section class="white" style="border-top:1px solid var(--line)">
+<section class="white">
   <div class="wrap faq-wrap">
-    <div><span class="eyebrow">Questions</span><h2 class="reveal">Before you<br><span class="gold">order.</span></h2><p class="lede" style="margin-top:16px">Can't find your answer? Message us on WhatsApp or <button class="linklike" type="button" data-callback>request a call back</button>.</p><p><a class="arrow-link" href="faq.html">All questions</a></p></div>
+    <div><h2>Before you order.</h2><p class="lede" style="margin-top:16px">Can't find your answer? Message us on WhatsApp or <button class="linklike" type="button" data-callback>request a call back</button>.</p><p><a class="arrow-link" href="faq.html">All questions</a></p></div>
     <div class="faq-list">{faq_html}</div>
   </div>
 </section>
@@ -703,6 +813,7 @@ def home():
     write('index.html', head('index.html', 'Spare Autos | Genuine European Car Parts Importer, Mumbai & Delhi',
                              f'Importer and distributor of genuine European car parts: Hella, Textar, ATE, MANN-FILTER, Corteco and more. {N} part lines, stock in Mumbai and Delhi, pan-India dispatch. WhatsApp your part numbers for a quote.')
           + header('index.html') + body + footer() + overlays(home=True))
+
 
 # ------------------------------------------------------------------ CATALOGUE
 def catalogue():
