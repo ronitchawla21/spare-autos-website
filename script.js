@@ -16,8 +16,26 @@
     set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
   };
   var waLink = function (text) { return 'https://wa.me/' + WA + '?text=' + encodeURIComponent(text); };
-  var openWA = function (text) { window.open(waLink(text), '_blank', 'noopener'); };
-  var openMail = function (subject, body) { window.location.href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body); };
+  /* Every WhatsApp message and email started here ends with this line, so website enquiries are easy to
+     spot and count: search WhatsApp for "from the website". No account or tracking is involved. */
+  var pageName = (document.title.split(/[:|]/)[0] || 'Home').trim();
+  var SOURCE = '\n\n(Sent from the website: ' + (/^spare autos$/i.test(pageName) ? 'Home' : pageName) + ')';
+  var event = function (name, detail) { document.dispatchEvent(new CustomEvent('sa:event', { detail: { name: name, data: detail || {} } })); };
+  var openWA = function (text) { window.open(waLink(text + SOURCE), '_blank', 'noopener'); };
+  var openMail = function (subject, body) { window.location.href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent('[Website] ' + subject) + '&body=' + encodeURIComponent(body + SOURCE); };
+  $$('a[href^="https://wa.me/"]').forEach(function (a) {
+    var u = new URL(a.href), t = u.searchParams.get('text') || 'Hello Spare Autos, ';
+    a.href = 'https://wa.me' + u.pathname + '?text=' + encodeURIComponent(t + SOURCE);
+  });
+  /* The map is loaded from Google only when someone asks for it */
+  $$('[data-load-map]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var box = b.closest('[data-map]'), f = document.createElement('iframe');
+      f.src = box.dataset.map; f.title = box.dataset.title; f.referrerPolicy = 'no-referrer-when-downgrade'; f.allowFullscreen = true;
+      box.textContent = ''; box.classList.add('on'); box.appendChild(f);
+      event('map_open');
+    });
+  });
 
   /* ---------- Toast ---------- */
   var toastEl = $('#toast'), toastT;
@@ -84,6 +102,7 @@
     if (found) found.qty = Math.min(999, (found.qty || 1) + (item.qty || 1));
     else quote.push({ pn: pn, b: item.b || '', d: item.d || '', qty: item.qty || 1 });
     saveQuote();
+    event('quote_add', { brand: item.b || 'unlisted' });
     if (!silent) toast((item.b ? item.b + ' ' : '') + pn + ' added to your quote list');
   }
   window.SA_addToQuote = addToQuote;
@@ -121,6 +140,7 @@
     });
     $('#q-whatsapp').addEventListener('click', function () {
       if (!quote.length) return;
+      event('quote_send', { lines: quote.length });
       openWA('Hello Spare Autos, please quote price and availability for:\n' + quoteText() + '\n\nBusiness:\nCity:');
     });
     $('#q-form').addEventListener('click', function () {
@@ -169,6 +189,7 @@
       var pairs = collect(form);
       if (!pairs) { if (note) note.textContent = 'Please fill in the highlighted fields.'; return; }
       var text = message(form, pairs);
+      event('form_send', { form: form.dataset.subject || 'enquiry', via: via });
       if (via === 'wa') { openWA(text); if (note) note.textContent = 'WhatsApp opened with your message. Press send in WhatsApp to deliver it.'; }
       else { openMail(form.dataset.subject || 'Website enquiry', text); if (note) note.textContent = 'Your email app opened with the message filled in. Press send to deliver it.'; }
       if (form.id === 'enquiry-form') store.set('sa-last-enquiry', Date.now());
