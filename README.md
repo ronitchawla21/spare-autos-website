@@ -1,4 +1,4 @@
-# Spare Autos website (v3.2, December 2026)
+# Spare Autos website (v3.2.1, December 2026)
 
 A static site: 32 pages, no server, no database, no prices online. Live at https://ronitchawla21.github.io/spare-autos-website/
 
@@ -15,8 +15,8 @@ Settings at the top of `build.py`:
 | --- | --- | --- |
 | `HOURS`, `HOURS_SCHEMA` | Opening hours in the header, footer, contact page and Google data | Empty until Papa confirms them; the site says "Call before you visit" |
 | `MUMBAI_ADDR` | Mumbai office address | Area only, until Papa confirms the full address can be public |
-| `ANALYTICS` | Visit counting (`ga4` or `goatcounter` plus an ID) | Off: nothing is loaded |
-| `GOOGLE_VERIFY`, `BING_VERIFY` | Search Console and Bing codes | Empty |
+| `ANALYTICS` | Visit counting (`ga4` or `goatcounter` plus an ID) | Google Analytics, G-1KZM5PCX95, in the spareautos2025 account. Loads only after the visitor presses Allow. Keep "Enhanced measurement" off in Google Analytics, or catalogue searches would be recorded |
+| `GOOGLE_VERIFY`, `BING_VERIFY` | Search Console and Bing codes | Empty. Google is verified by the file `googlebf449279bd3a4d26.html`; do not delete it |
 | `BASE` | The site address | Change this when a domain is bought |
 | `ARRIVALS` | The "Arriving" band on the home page | Textar and ATE; set to `[]` when the stock lands |
 
@@ -43,6 +43,7 @@ Only publish what Papa has confirmed or what the supplier papers show. Removed i
 
 ## Version history
 
+- v3.2.1: Google Analytics switched on with a consent notice; Search Console verification file.
 - v3.2: brand and car-make pages, privacy page, security policy, local fonts, link previews, enquiry source line, analytics hook (off), accessibility fixes.
 - v3.1: five animated part drawings, exploded brake corner, part-number ticker.
 - v3: technical-drawing hero, scroll-driven part groups, odometer timeline.

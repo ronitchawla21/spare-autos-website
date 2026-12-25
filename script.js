@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   var SA = window.SA_CONFIG || {};
+  window.SA_LANDING_QUERY = location.search; // kept for campaign tags; the catalogue rewrites the address later
   var WA = SA.whatsapp || '919810136444';
   var EMAIL = SA.email || 'spareautos2025@gmail.com';
   var ROOT = document.documentElement;

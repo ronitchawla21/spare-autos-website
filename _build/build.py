@@ -9,7 +9,7 @@ import drawings as DW
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.dirname(HERE)   # the website folder (this script lives in website/_build)
 BASE = 'https://ronitchawla21.github.io/spare-autos-website/'   # change here when a custom domain is set up
-VER = '10'
+VER = '11'
 PHONE = '+91 98101 36444'
 TEL = '+919810136444'
 WA = '919810136444'
@@ -20,9 +20,9 @@ HOURS = ''
 HOURS_SCHEMA = ''
 HOURS_TEXT = HOURS or 'Call before you visit'
 # Web analytics: empty = nothing is loaded and nothing is counted.
-#   GA4:         ANALYTICS = {'provider': 'ga4', 'id': 'G-XXXXXXX'}   (asks the visitor first)
+#   GA4:         ANALYTICS = {'provider': 'ga4', 'id': 'G-XXXXXXX'}   (asks the visitor first; keep 'Enhanced measurement' OFF in Google Analytics)
 #   GoatCounter: ANALYTICS = {'provider': 'goatcounter', 'id': 'yourcode'}   (no cookies)
-ANALYTICS = {'provider': '', 'id': ''}
+ANALYTICS = {'provider': 'ga4', 'id': 'G-1KZM5PCX95'}   # property 'Spare Autos website' in the spareautos2025 Google account
 GOOGLE_VERIFY = ''     # Search Console "HTML tag" code, only the content="..." part
 BING_VERIFY = ''
 DELHI_ADDR = ['KH. No. 1193, Front Portion, 1st Floor', 'Village Bhalswa', 'Delhi 110033']
@@ -1397,14 +1397,14 @@ def make_page(m):
 # ------------------------------------------------------------------ PRIVACY
 def privacy():
     if ANALYTICS['provider'] == 'ga4':
-        an = 'We use Google Analytics to count visits and clicks, but only after you press “Allow” on the notice. It sets cookies. Press “No thanks” and it never loads.'
+        an = 'We use Google Analytics to count visits and clicks, but only after you press “Allow” on the notice. It sets cookies. It records which pages are opened and which buttons are pressed, never what you type or search for. Press “No thanks” and it never loads. To change your mind, use the button below.'
     elif ANALYTICS['provider'] == 'goatcounter':
         an = 'We use GoatCounter to count page views and clicks. It sets no cookies and does not identify you.'
     else:
         an = 'This website does not use analytics or advertising cookies.'
     qs = [('What you send us', 'The forms do not send anything to this website. They open WhatsApp or your email app with the message filled in, and nothing reaches us until you press send there. We then use your name, phone number, vehicle and part details to quote, supply and invoice your order.'),
           ('What stays on your device', 'Your quote list and the vehicle you picked are saved in your own browser so they are still there when you come back. Clear the list, or clear your browser data, to remove them.'),
-          ('Visit counting', an),
+          ('Visit counting', an + ('</p><p><button class="btn small ghost" type="button" data-consent-reset>Change my choice</button>' if ANALYTICS['provider'] == 'ga4' else '')),
           ('Other companies involved', 'The site is hosted on GitHub Pages, which keeps technical logs such as IP addresses. Google Maps loads only if you press “Show map”. WhatsApp and your email provider handle the messages you send through them.'),
           ('Your choices', f'To see, correct or delete the details you have sent us, email <a href="mailto:{EMAIL}?subject=Privacy%20request">{EMAIL}</a> or call <a href="tel:{TEL}">{PHONE}</a>. We may need to keep invoices and tax records for as long as the law requires.')]
     body = page_hero('Privacy', 'What this website keeps, what it does not, and how to ask us about your details.', [('Privacy', None)], 'shelves.webp', art='filters')

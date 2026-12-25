@@ -5,7 +5,8 @@
   var A = (window.SA_CONFIG || {}).analytics || {};
   if (!A.provider || !A.id) return;
   var send = function () {}, queue = [], ready = false;
-  function track(name, data) { if (ready) send(name, data || {}); else queue.push([name, data || {}]); }
+  /* Clicks made before the visitor presses Allow are dropped, not saved up. */
+  function track(name, data) { if (ready) send(name, data || {}); else if (A.provider !== 'ga4') queue.push([name, data || {}]); }
   function go(fn) { send = fn; ready = true; queue.splice(0).forEach(function (q) { send(q[0], q[1]); }); }
   function load(src, attrs, done) {
     var s = document.createElement('script'); s.async = true; s.src = src;
@@ -16,7 +17,12 @@
     window.dataLayer = window.dataLayer || [];
     window.gtag = function () { window.dataLayer.push(arguments); };
     window.gtag('js', new Date());
-    window.gtag('config', A.id, { allow_google_signals: false, allow_ad_personalization_signals: false });
+    /* Send the page address without its query (so catalogue searches are not recorded); keep only campaign tags. */
+    var keep = new URLSearchParams();
+    new URLSearchParams(window.SA_LANDING_QUERY || '').forEach(function (v, k) { if (/^utm_/.test(k)) keep.set(k, v); });
+    var clean = location.origin + location.pathname + (keep.toString() ? '?' + keep : '');
+    var ref = document.referrer.split(/[?#]/)[0];
+    window.gtag('config', A.id, { page_location: clean, page_referrer: ref, allow_google_signals: false, allow_ad_personalization_signals: false });
     load('https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(A.id));
     go(function (n, d) { window.gtag('event', n, d); });
   }
@@ -29,9 +35,16 @@
   function ask() {
     var d = document.createElement('div'); d.className = 'consent'; d.setAttribute('role', 'region'); d.setAttribute('aria-label', 'Visit counting');
     d.innerHTML = '<p>May we count visits and clicks to improve this site? <a href="privacy.html" style="color:#fff">Privacy</a></p><button class="btn small" type="button" data-c="yes">Allow</button><button class="btn small ghost" type="button" data-c="no" style="color:#fff;border-color:rgba(255,255,255,.4)">No thanks</button>';
-    d.addEventListener('click', function (e) { var b = e.target.closest('[data-c]'); if (!b) return; choice(b.dataset.c); d.remove(); if (b.dataset.c === 'yes') startGA(); });
+    d.addEventListener('click', function (e) { var b = e.target.closest('[data-c]'); if (!b) return; choice(b.dataset.c); d.remove(); if (b.dataset.c === 'yes') { window['ga-disable-' + A.id] = false; if (!window.gtag) startGA(); } });
     document.body.appendChild(d);
   }
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('[data-consent-reset]')) return;
+    try { localStorage.removeItem('sa-analytics'); } catch (x) { /* private mode */ }
+    window['ga-disable-' + A.id] = true;
+    document.cookie.split(';').forEach(function (c) { var n = c.split('=')[0].trim(); if (/^_ga/.test(n)) document.cookie = n + '=; Max-Age=0; path=/'; });
+    if (!document.querySelector('.consent')) ask();
+  });
   if (A.provider === 'goatcounter') startGoat();
   else if (A.provider === 'ga4') { var c = choice(); if (c === 'yes') startGA(); else if (c !== 'no' && navigator.doNotTrack !== '1') ask(); }
 
