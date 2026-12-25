@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ronitchawla21.github.io/spare-autos-website/sitemap.xml

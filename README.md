@@ -1,14 +1,78 @@
-# Spare Autos website
+# Spare Autos website (v2.1, December 2026)
 
-This is a static site: open `index.html` in a browser, or upload the whole folder to any host (Netlify, GitHub Pages, Hostinger and so on). There is no build step.
+A static, multi-page site: open `index.html` in a browser, or upload the whole folder to GitHub Pages, Netlify or Hostinger. There is no build step needed to publish it.
 
-## Before going live, fill in
-- **WhatsApp / phone:** replace `91XXXXXXXXXX` (in `index.html` twice and in `script.js` once) and `+91 XXXXX XXXXX` (in `index.html` twice).
-- **Addresses:** the full street addresses for Mumbai and Delhi (in the Locations section of `index.html`).
-- **Brand badges:** check the labels (Authorised distributor, Direct import and so on) in the Brands section.
+## Pages
 
-## Enquiry form
-There's no server. "Email enquiry" opens the visitor's email app with the enquiry pre-filled, addressed to spareautos2025@gmail.com. "Send on WhatsApp" opens WhatsApp with the same text.
+| Page | What it does |
+| --- | --- |
+| `index.html` | Home: part finder (part number, vehicle, bulk list), part groups, brand wall, fast movers, rare-parts band, locations, catalogue download, FAQ |
+| `catalogue.html` | All 686 part lines, searchable and filterable by part group, brand, make and availability, with an Add button on each line. Also the downloads (PDF catalogue, Excel list, brochure) |
+| `brakes.html`, `filters.html`, `suspension-steering.html`, `engine-mounts.html`, `seals-gaskets.html` | One page per part group, so each one can rank in Google search |
+| `brands.html` | Every brand, what the relationship labels mean, and what we buy from each |
+| `sourcing.html` | Hard-to-find parts: how sourcing works, plus a request form |
+| `about.html` | Story, credentials, milestones, trade fairs |
+| `contact.html` | Both hubs with maps, hours, directions, and the enquiry form |
+| `trade-account.html` | Trade account application form |
+| `faq.html` | Grouped FAQ |
+| `credits.html` | Photo credits |
+| `404.html` | "Page not found" page |
 
-## Photos
-The photos in `assets/stock/` are from Unsplash, under the free Unsplash License (commercial use allowed, no attribution required). Credits are in `assets/stock/CREDITS.json`. The product shots in `assets/` come from the Spare Autos folder.
+## Added from competitor sites
+
+- **From Maya Automotive:** phone number and business hours in the header, a "rare / hard-to-find parts" page, and trade fairs on the About page.
+- **From AP Trading:** a separate page for each part group, catalogue downloads, a call-back request form, and a phone bottom bar (Call, WhatsApp, Catalogue, Quote).
+
+## Other improvements
+
+- The full part list is on the site, not just a sample. Every part number is in the page itself, so Google can index it.
+- The quote list stays filled in across pages and fills in the enquiry form automatically.
+- There is search on every page (Ctrl K or the search icon), covering parts and pages.
+- The brand labels now have explanations.
+- Every page has its own title, description and share image. Each page also carries structured data for Google: the company, both locations and the FAQ.
+- Added `sitemap.xml` and `robots.txt`.
+- The photos are realistic workshop, parts and warehouse photos from Pexels. They are free for commercial use, and the credits are on `credits.html`.
+
+## v2.1: what changed after reading the Spare Autos mailbox (24 Dec 2026)
+
+- **Brand logos:**
+  - Real logos for Hella, Textar, ATE, MANN-FILTER, Corteco and Zimmermann are in `assets/logos/`.
+  - They appear in a logo strip under the hero, on the brand wall and on the Brands page.
+  - Trucktec, Sidem and Hengst use wordmarks until official logo files are added.
+- **Brands:**
+  - Zimmermann now shows as a direct account.
+  - ATE is described as part of AUMOVIO.
+  - Textar is described as imported direct from TMD Friction.
+  - Trucktec is new, with a first shipment in November 2026.
+- **Family history:** family in German car parts since 1961 (Ajay Motors, about 90 dealers). This is on the home page, About page and footer.
+- **Trade fairs:** both 2026 fairs are on the About page (Automechanika Frankfurt in September, Shanghai 2–5 Dec), with an updated timeline.
+- **Small additions:**
+  - "Insured imports" card.
+  - Brand-training note.
+  - FAQ: how to pay (bank transfer, UPI, card).
+
+## Please confirm or fill in before publishing
+
+1. **Business hours.** The site says *Mon–Sat, 10 am – 7 pm* and "closed Sundays and public holidays". To change them, set `HOURS_TEXT` and `HOURS_SCHEMA` in `_build/build.py` and re-run it, or find and replace the text in the HTML files.
+2. **Mumbai street address.** Only "Andheri East (MIDC)" is shown, and the map points to that area.
+3. **Family history, 1961 / Ajay Motors / about 90 dealers.** This comes from Papa's email of 14 Aug 2026. Confirm he's happy for it to be public.
+4. **About page milestones.** These are taken from the business files: founded 2025, Delhi branch early 2026, the Hella / Textar / MANN-FILTER timing, and the Automechanika Shanghai visit in December 2026. Correct anything that's off.
+5. **Real photos.** Photos of your own warehouse, stock, team and the Automechanika trip would beat any stock photo. Put them in `assets/img/` with the same file names (for example `warehouse.webp` or `shelves.webp`), or ask Claude to swap them in.
+6. **Certificates.** Scans of the Hella and Textar distributor certificates could be added to the About page.
+7. **Not on the site yet:** MS Motorservice (Kolbenschmidt / Pierburg) is pending appointment, and SPARTIQ (own label) is in development. Add them once they're confirmed.
+
+## Custom domain
+
+When you buy a domain, change `BASE` at the top of `_build/build.py` and run `python3 _build/build.py`. This updates every canonical link, the sitemap and the share images. Google only reads `robots.txt` at the root of a domain, so it takes effect once the site has its own domain.
+
+## Editing
+
+- The HTML pages are generated by `_build/build.py` from `_build/parts.json`, which is the September 2026 part list.
+- To change text across many pages, or to load a new part list, edit the script and run `python3 _build/build.py` from this folder.
+- Small one-off text fixes can be made directly in the HTML.
+- `styles.css` and `script.js` are hand-written and shared by every page.
+- The `_build` folder is not published by GitHub Pages.
+
+## Old files
+
+The `assets/stock/` folder and `assets/cat-*.webp` from v1 are no longer used and can be deleted. The previous version is backed up in `../website-backup-2026-11-30/`.
