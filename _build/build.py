@@ -2,11 +2,14 @@
 """Builds the Spare Autos static site into ../site from shared templates and the part list."""
 import json, re, html, collections, datetime, os
 from urllib.parse import quote, quote_plus
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import drawings as DW
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.dirname(HERE)   # the website folder (this script lives in website/_build)
 BASE = 'https://ronitchawla21.github.io/spare-autos-website/'   # change here when a custom domain is set up
-VER = '8'
+VER = '9'
 PHONE = '+91 98101 36444'
 TEL = '+919810136444'
 WA = '919810136444'
@@ -445,14 +448,14 @@ def overlays(home=False):
 </html>
 '''
 
-def page_hero(title_html, lede, crumbs, img, ctas='', facts=None, eyebrow=''):
+def page_hero(title_html, lede, crumbs, img, ctas='', facts=None, eyebrow='', art='brakes'):
     cr = '<li><a href="index.html">Home</a></li>' + ''.join((f'<li><a href="{u}">{e(t)}</a></li>' if u else f'<li aria-current="page">{e(t)}</li>') for t, u in crumbs)
     fx = ''
     if facts:
         fx = '<div class="ph-facts">' + ''.join(f'<div><b>{v}</b><span>{e(k)}</span></div>' for v, k in facts) + '</div>'
     return f'''<section class="page-hero on-dark">
   <div class="ph-media"><img src="assets/img/{img}" alt="" fetchpriority="high"></div>
-  <div class="ph-art" aria-hidden="true">{blueprint("small")}</div>
+  <div class="ph-art" aria-hidden="true">{DW.for_group(art, "bp-small")}</div>
   <div class="wrap">
     <nav aria-label="Breadcrumb"><ol class="crumbs">{cr}</ol></nav>
     {f'<span class="eyebrow">{eyebrow}</span>' if eyebrow else ''}
@@ -634,6 +637,36 @@ def disc_svg():
   </g>
 </svg>'''
 
+
+def ticker():
+    picks, seen_b = [], collections.Counter()
+    for p in parts:
+        if p['stock'] and p['desc'] not in ('Brake part', 'Filter', 'Seal') and seen_b[p['brand']] < 4:
+            picks.append(p); seen_b[p['brand']] += 1
+        if len(picks) >= 24: break
+    items = ''.join(f'<a href="catalogue.html?q={quote(p["pn"])}"><b>{e(p["brand"])}</b><span class="pn">{e(p["pn"])}</span><em>{e(p["desc"])}</em></a>' for p in picks)
+    return f'''<div class="ticker" aria-label="A few part numbers from the catalogue"><div class="ticker-row">{items}<span aria-hidden="true" class="ticker-dup">{items}</span></div></div>'''
+
+def exploded_section():
+    g = GROUPS[0]
+    cnt = dict(g['counts'])
+    def n(k):
+        v = cnt.get(k, 0); return f'{v} lines listed' if v else 'Ask us'
+    labels = {'discs': n('Brake discs') + ' · ATE, Textar', 'pads': n('Brake pad sets') + ' · Textar, ATE', 'sensors': n('Wheel-speed and wear sensors') + ' · Hella', 'caliper': 'Shown for fit; ask us for caliper parts'}
+    return f'''<section class="xsec" data-explode aria-labelledby="xsec-title">
+  <div class="xsec-sticky">
+    <div class="wrap xsec-grid">
+      <div class="xsec-copy">
+        <h2 id="xsec-title">Everything for the brake job, checked to fit together.</h2>
+        <p class="lede">Pads, discs and wear sensors for the same axle, matched by OE number, from one supplier and one invoice.</p>
+        <div class="hero-ctas"><a class="btn" href="brakes.html">See all brake parts</a><a class="btn ghost" href="catalogue.html?group=Brakes">Search brake lines</a></div>
+        <div class="xsec-meter" aria-hidden="true"><i><s data-x-meter></s></i><span>Scroll to take it apart</span></div>
+      </div>
+      <div class="xsec-art">{DW.exploded(labels)}</div>
+    </div>
+  </div>
+</section>'''
+
 def words(text):
     """Wrap each word for the hero line-rise (CSS staggers by --i)."""
     return ' '.join(f'<span class="w"><span style="--i:{i}">{e(w)}</span></span>' for i, w in enumerate(text.split()))
@@ -642,7 +675,8 @@ def home():
     track_cards = []
     for i, g in enumerate(GROUPS):
         track_cards.append(f'''<a class="tcard spot" href="{g["slug"]}.html">
-  <div class="tc-media"><img src="assets/img/{g["img"]}" alt="" loading="lazy" data-depth=".06"></div>
+  <div class="tc-media"><img src="assets/img/{g["img"]}" alt="" loading="lazy"></div>
+  <div class="tc-art" aria-hidden="true">{DW.for_group(g["slug"], "bp-card")}</div>
   <div class="tc-body">
     <h3>{e(g["name"])}</h3>
     <p>{e(g["short"])}</p>
@@ -671,7 +705,7 @@ def home():
     st = ''.join(f'<li data-draw-step><span class="n">{i+1}</span><div><h3>{t}</h3><p>{d}</p></div></li>' for i, (t, d) in enumerate(steps))
     body = f'''
 <section class="hero">
-  <div class="hero-art" aria-hidden="true">{blueprint("hero")}</div>
+  <div class="hero-art" aria-hidden="true"><div class="bp-stage" data-cycle>{"".join(DW.for_group(g["slug"], "bp-hero" + (" is-on" if i == 0 else "")) if g["slug"] != "brakes" else DW.disc("bp-hero is-on", dim=True) for i, g in enumerate(GROUPS))}</div></div>
   <div class="wrap hero-inner">
     <div class="hero-grid">
       <div class="hero-copy">
@@ -681,6 +715,7 @@ def home():
           <a class="btn magnet" href="catalogue.html"><span>Search <span data-count="{N}">{N}</span> part lines</span></a>
           <a class="btn wa" href="https://wa.me/{WA}" target="_blank" rel="noopener">{I["wa"]} WhatsApp a part list</a>
         </div>
+        <div class="bp-caption" role="group" aria-label="Part group drawings">{"".join(f'<button type="button" data-show="{i}"{" aria-pressed=\"true\"" if i == 0 else " aria-pressed=\"false\""}><span>{e(g["name"])}</span><i></i></button>' for i, g in enumerate(GROUPS))}</div>
       </div>
       <div class="finder" id="finder" aria-labelledby="finder-title">
         <div class="finder-head"><span class="finder-title" id="finder-title">Find a part</span><span class="finder-live"><i></i>Replies on WhatsApp</span></div>
@@ -721,6 +756,8 @@ def home():
   <div class="ls-row">{''.join(f'<a href="brands.html#{b["slug"]}" title="{e(b["name"])}">{bmark(b)}</a>' for b in BRANDS)}</div>
 </div></div>
 
+{ticker()}
+
 <section class="track-sec dark" data-track id="parts" aria-labelledby="track-title">
   <div class="track-sticky">
     <div class="wrap track-head">
@@ -731,6 +768,8 @@ def home():
     <div class="track-view"><div class="track" data-track-inner>{''.join(track_cards)}</div></div>
   </div>
 </section>
+
+{exploded_section()}
 
 <section id="fast-movers">
   <div class="wrap">
@@ -875,7 +914,7 @@ def group_page(g):
     body = page_hero(e(g['name']).replace('&amp;', '<span class="gold">&amp;</span>') if '&' in g['name'] else e(g['name']) + '<span class="gold">.</span>',
                      e(g['intro']), [('Catalogue', 'catalogue.html'), (g['name'], None)], g['img'],
                      ctas=f'<a class="btn" href="catalogue.html?group={quote(g["cat"])}">See all {g["n"]} lines →</a><a class="btn wa" href="{wa_url("Hello Spare Autos, I need " + g["name"].lower() + " parts. Part numbers / vehicle:")}" target="_blank" rel="noopener">{I["wa"]} Ask on WhatsApp</a>',
-                     facts=[(g['n'], 'Part lines'), (stocked, 'Usually stocked'), (len(g['brands']), 'Brand' + ('s' if len(g['brands']) != 1 else '')), (len(g['makes']), 'Car makes')], eyebrow=f'Part group {g["num"]}')
+                     facts=[(g['n'], 'Part lines'), (stocked, 'Usually stocked'), (len(g['brands']), 'Brand' + ('s' if len(g['brands']) != 1 else '')), (len(g['makes']), 'Car makes')], eyebrow=f'Part group {g["num"]}', art=g['slug'])
     body += f'''
 <section>
   <div class="wrap split">

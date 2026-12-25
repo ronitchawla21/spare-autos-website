@@ -18,14 +18,29 @@
   function initBlueprint() {
     var svgs = document.querySelectorAll('svg.bp');
     if (!svgs.length) return;
+    var t0 = performance.now();
     svgs.forEach(function (svg) {
-      var rotor = svg.querySelector('[data-rotor]'), par = svg.querySelector('[data-par]');
-      var host = svg.closest('.hero, .page-hero') || svg.parentElement;
-      var angle = 0, boost = 0, tx = 0, ty = 0, px = 0, py = 0, onScreen = true;
-      var base = svg.classList.contains('bp-hero') ? 0.06 : 0.035;   // degrees per frame
+      var inStage = !!svg.closest('[data-cycle]');
+      // Drawings outside the hero stage trace themselves in when they scroll into view.
+      if (!inStage) {
+        if (reduce || !('IntersectionObserver' in window)) svg.classList.add('is-on');
+        else {
+          var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { svg.classList.add('is-on'); io.disconnect(); } }, { threshold: 0.2 });
+          io.observe(svg);
+        }
+      }
       if (reduce) return;
-      if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { onScreen = es[0].isIntersecting; }).observe(host);
-      if (finePointer) {
+      var rotor = svg.querySelector('[data-rotor]'), rev = svg.querySelector('[data-rotor-rev]'), par = svg.querySelector('[data-par]');
+      var spring = svg.querySelector('[data-spring]'), lower = svg.querySelector('[data-lower]'), vib = svg.querySelector('[data-vib]');
+      var len = spring ? parseFloat(spring.dataset.len) : 0, top = spring ? parseFloat(spring.dataset.top) : 0;
+      if (spring) spring.style.transformOrigin = '0px ' + top + 'px';
+      var hero = svg.closest('.hero, .page-hero');
+      var host = hero || svg.closest('.tcard') || svg.parentElement;
+      var angle = 0, boost = 0, tx = 0, ty = 0, px = 0, py = 0, onScreen = false;
+      var base = svg.classList.contains('bp-hero') ? 0.06 : svg.classList.contains('bp-card') ? 0.05 : 0.035;
+      if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { onScreen = es[0].isIntersecting; }).observe(svg);
+      else onScreen = true;
+      if (finePointer && hero) {
         host.addEventListener('pointermove', function (ev) {
           var r = host.getBoundingClientRect();
           tx = ((ev.clientX - r.left) / r.width - .5) * 2; ty = ((ev.clientY - r.top) / r.height - .5) * 2;
@@ -34,12 +49,88 @@
       }
       tasks.push(function (d) {
         if (!onScreen || document.hidden) return;
+        if (inStage && !svg.classList.contains('is-on') && !svg.classList.contains('was-on')) return;
+        var t = (performance.now() - t0) / 1000;
         boost += (Math.min(Math.abs(d), 80) * 0.05 - boost) * 0.06;
         angle = (angle + base + boost) % 360;
-        rotor.style.transform = 'rotate(' + angle.toFixed(3) + 'deg)';
-        px += (tx - px) * 0.05; py += (ty - py) * 0.05;
-        par.style.transform = 'translate(' + (px * 14).toFixed(2) + 'px,' + (py * 10).toFixed(2) + 'px)';
+        if (rotor) rotor.style.transform = 'rotate(' + angle.toFixed(3) + 'deg)';
+        if (rev) rev.style.transform = 'rotate(' + (-angle * 0.6).toFixed(3) + 'deg)';
+        if (spring && lower) {
+          var dd = Math.sin(t * 1.7) * 20 + Math.sin(t * 4.1) * 4 + boost * 6;   // road input: slow swell plus a little chatter
+          lower.style.transform = 'translate(0px,' + (-dd).toFixed(2) + 'px)';
+          spring.style.transform = 'scale(1,' + ((len - dd) / len).toFixed(4) + ')';
+        }
+        if (vib) vib.style.transform = 'translate(' + (Math.sin(t * 9) * 1.2).toFixed(2) + 'px,' + (Math.sin(t * 13.5) * 2.6).toFixed(2) + 'px)';
+        if (hero) {
+          px += (tx - px) * 0.05; py += (ty - py) * 0.05;
+          par.style.transform = 'translate(' + (px * 14).toFixed(2) + 'px,' + (py * 10).toFixed(2) + 'px)';
+        }
       });
+    });
+  }
+
+  /* Hero stage: the five part groups take turns. The outgoing drawing retracts, the next one traces in. */
+  function initCycle() {
+    var stage = document.querySelector('[data-cycle]');
+    if (!stage) return;
+    var items = stage.querySelectorAll('svg.bp'), btns = document.querySelectorAll('.bp-caption [data-show]');
+    var cap = document.querySelector('.bp-caption');
+    var cur = 0, timer = 0, HOLD = 7000, visible = true;
+    if (cap) cap.style.setProperty('--cycle', HOLD + 'ms');
+    function mark() {
+      btns.forEach(function (b, i) {
+        b.setAttribute('aria-pressed', i === cur ? 'true' : 'false');
+        b.classList.remove('run');
+        if (i === cur && !reduce) { void b.offsetWidth; b.classList.add('run'); }
+      });
+    }
+    function show(i) {
+      if (i === cur) return;
+      var prev = items[cur];
+      prev.classList.remove('is-on'); prev.classList.add('was-on');
+      setTimeout(function () { prev.classList.remove('was-on'); }, 900);
+      cur = i;
+      setTimeout(function () { items[cur].classList.add('is-on'); }, reduce ? 0 : 380);
+      mark(); schedule();
+    }
+    function schedule() {
+      clearTimeout(timer);
+      if (reduce || !visible || document.hidden) { if (cap) cap.classList.add('paused'); return; }
+      if (cap) cap.classList.remove('paused');
+      timer = setTimeout(function () { show((cur + 1) % items.length); }, HOLD);
+    }
+    btns.forEach(function (b, i) { b.addEventListener('click', function () { show(i); }); });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; schedule(); }).observe(stage);
+    document.addEventListener('visibilitychange', schedule);
+    // first drawing traces in on load
+    requestAnimationFrame(function () { items[0].classList.add('is-on'); });
+    mark(); schedule();
+  }
+
+  /* Exploded brake corner: scroll position pulls the assembly apart along its axis. */
+  function initExplode() {
+    var sec = document.querySelector('[data-explode]');
+    if (!sec) return;
+    var svg = sec.querySelector('.xv'), parts = sec.querySelectorAll('.xp'), all = sec.querySelector('[data-xall]'), meter = sec.querySelector('[data-x-meter]');
+    var cur = 0;
+    var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) { if (es[0].isIntersecting) { svg.classList.add('is-on'); io.disconnect(); } }, { threshold: 0.3 }) : null;
+    if (io) io.observe(svg); else svg.classList.add('is-on');
+    function paint(p) {
+      var e = p * p * (3 - 2 * p);
+      parts.forEach(function (g) { g.style.transform = 'translate(' + (parseFloat(g.dataset.x) * e).toFixed(2) + 'px,' + (parseFloat(g.dataset.y) * e).toFixed(2) + 'px)'; });
+      if (all) all.style.transform = 'translate(' + (250 - 280 * e).toFixed(2) + 'px,0px)';
+      svg.classList.toggle('exploded', e > 0.62);
+      if (meter) meter.style.transform = 'scaleX(' + p.toFixed(4) + ')';
+    }
+    if (reduce) { svg.classList.add('is-on'); paint(1); return; }
+    paint(0);
+    tasks.push(function () {
+      var r = sec.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > vh) return;
+      var target = clamp((-r.top + vh * 0.15) / ((sec.offsetHeight - vh) * 0.8 || 1), 0, 1);
+      cur += (target - cur) * 0.12;
+      if (Math.abs(target - cur) < 0.0005) cur = target;
+      paint(cur);
     });
   }
 
@@ -255,7 +346,7 @@
   }
 
   function boot() {
-    initBlueprint(); initOdometer(); initHeader(); initTracks(); initSpin(); initDraw(); initDepth(); initCounts(); initSpot(); initMagnet(); initTilt();
+    initBlueprint(); initCycle(); initExplode(); initOdometer(); initHeader(); initTracks(); initSpin(); initDraw(); initDepth(); initCounts(); initSpot(); initMagnet(); initTilt();
     window.addEventListener('resize', function () { vh = window.innerHeight; });
     requestAnimationFrame(function () { docEl.classList.add('fx-ready'); });
     requestAnimationFrame(loop);

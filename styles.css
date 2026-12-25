@@ -779,44 +779,121 @@ body:has(.hero, .page-hero) .site-header:not(.scrolled) { background: transparen
 @media (max-width: 440px) { .brand-name { font-size: 1.02rem; } .site-header .wrap { gap: 8px; } .head-actions { gap: 5px; } .icon-btn { min-width: 38px; padding: 0 8px; } }
 @media (max-width: 360px) { .brand-name { display: none; } }
 
-/* ---------- Hero technical drawing (brake disc + caliper) ---------- */
+/* ---------- Technical drawings (hero, page heroes, part-group cards) ---------- */
 .hero-art, .ph-art { position: absolute; z-index: -1; pointer-events: none; }
-.hero-art { top: 45%; right: -3vw; width: min(100vh, 64vw); aspect-ratio: 1; transform: translateY(-50%); }
-.ph-art { top: 50%; right: -10vw; width: min(90vh, 70vw); aspect-ratio: 1; transform: translateY(-50%); opacity: .55; }
+.hero-art { top: 41%; right: 0; width: min(74vh, 50vw); aspect-ratio: 1; transform: translateY(-50%); }
+.ph-art { top: 50%; right: -2vw; width: min(72vh, 56vw); aspect-ratio: 1; transform: translateY(-50%); opacity: .6; }
+.bp-stage { position: relative; width: 100%; height: 100%; }
+.bp-stage > .bp { position: absolute; inset: 0; }
 .bp { width: 100%; height: 100%; overflow: visible; display: block; }
 .bp * { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.bp-par, .bp-rotor { transform-box: view-box; transform-origin: 0 0; will-change: transform; }
-.bp-axis path { stroke: rgba(185,192,198,.28); stroke-width: 1; stroke-dasharray: 18 6 2 6; }
-.bp-main circle { stroke: rgba(205,211,216,.62); stroke-width: 1.25; }
-.bp-fine circle { stroke: rgba(185,192,198,.12); stroke-width: 1; }
+.bp text { stroke: none; fill: rgba(205,211,216,.7); font: 500 15px var(--f-mono); }
+.bp-par, .bp-rotor, [data-rotor-rev], [data-lower], [data-spring], [data-vib] { transform-box: view-box; transform-origin: 0 0; }
+.bp-par { will-change: transform; }
+.bp-axis path { stroke: rgba(185,192,198,.26); stroke-width: 1; stroke-dasharray: 18 6 2 6; }
+.bp-main > *, .bp-main-sect { stroke: rgba(205,211,216,.62); stroke-width: 1.25; }
+.bp-fine > *, .bp-fine path, .bp-cut > *, .bp-sect > * { stroke: rgba(185,192,198,.3); stroke-width: 1; }
+.bp-hatch path { stroke: rgba(185,192,198,.16); }
+.bp-cut > * { stroke: rgba(205,211,216,.45); }
 .bp-holes circle { stroke: rgba(205,211,216,.45); stroke-width: 1; }
 .bp-lugs circle { stroke: rgba(205,211,216,.5); stroke-width: 1.1; }
 .bp-mark { stroke: var(--gold); stroke-width: 2; }
-.bp-caliper path, .bp-caliper circle { fill: #13181D; stroke: var(--gold); stroke-width: 1.5; }
-.bp-caliper circle { fill: none; stroke-width: 1.1; }
+.bp-acc > *, .bp-acc path, .bp-acc circle, .bp-acc rect { stroke: var(--gold); stroke-width: 1.5; }
+.bp-solid { fill: #13181D !important; }
+.bp-caliper circle { stroke-width: 1.1; }
 .bp-pad path { stroke: rgba(227,165,63,.6); stroke-width: 1.1; stroke-dasharray: 5 5; }
 .bp-dim path { stroke: rgba(185,192,198,.4); stroke-width: 1; }
-.bp-dim text { fill: rgba(205,211,216,.7); stroke: none; font: 500 15px var(--f-mono); }
-.ph-art .bp-main circle { stroke: rgba(205,211,216,.45); }
+.bp-spring-back path { stroke: rgba(227,165,63,.32); stroke-width: 1.1; }
+.bp-spring path { stroke-width: 1.7; }
+.bp-flow { stroke-dasharray: 14 12; animation: bpFlow 1.4s linear infinite; }
+.bp-acc text { fill: var(--gold-2); }
+@keyframes bpFlow { to { stroke-dashoffset: -52; } }
+.bp-garter { stroke-dasharray: 3 4; stroke-width: 2 !important; }
+.bp-wave { opacity: 0; transform-box: view-box; transform-origin: 0 -280px; animation: bpWave 1.8s var(--ease-out) infinite; animation-delay: var(--d); }
+@keyframes bpWave { 0% { opacity: .9; transform: scale(.5); } 100% { opacity: 0; transform: scale(2.4); } }
 
-/* Draw-in, once: outlines trace themselves, fine detail fades up after. */
-.fx .bp [pathLength] { stroke-dasharray: 1; stroke-dashoffset: 1; }
-.fx .bp-axis [pathLength] { stroke-dasharray: 1; }
-.fx-ready .bp [pathLength] { stroke-dashoffset: 0; transition: stroke-dashoffset 2.2s var(--ease-io); }
-.fx-ready .bp-main circle:nth-child(2) { transition-delay: .15s; } .fx-ready .bp-main circle:nth-child(3) { transition-delay: .3s; }
-.fx-ready .bp-main circle:nth-child(4) { transition-delay: .4s; } .fx-ready .bp-main circle:nth-child(5) { transition-delay: .5s; } .fx-ready .bp-main circle:nth-child(6) { transition-delay: .55s; }
-.fx-ready .bp-caliper [pathLength] { transition-delay: .7s; }
-.fx .bp-fine, .fx .bp-holes, .fx .bp-lugs, .fx .bp-pad, .fx .bp-dim, .fx .bp-mark, .fx .bp-caliper circle { opacity: 0; }
-.fx-ready .bp-fine, .fx-ready .bp-holes, .fx-ready .bp-lugs, .fx-ready .bp-pad, .fx-ready .bp-dim, .fx-ready .bp-mark, .fx-ready .bp-caliper circle { opacity: 1; transition: opacity 1.2s ease 1.1s; }
-.fx-ready .bp-holes { transition-delay: 1.4s; } .fx-ready .bp-pad, .fx-ready .bp-dim { transition-delay: 1.9s; }
+/* Trace in when shown; retract when replaced. Details fade after the outline. */
+.fx .bp [pathLength] { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .8s var(--ease-io); }
+.fx .bp.is-on [pathLength] { stroke-dashoffset: 0; transition: stroke-dashoffset 2s var(--ease-io) .25s; }
+.fx .bp .bp-fine, .fx .bp .bp-holes, .fx .bp .bp-lugs, .fx .bp .bp-pad, .fx .bp .bp-dim, .fx .bp .bp-mark, .fx .bp .bp-cut, .fx .bp .bp-sect,
+.fx .bp .bp-acc > :not(.bp-solid), .fx .bp .bp-axis, .fx .bp .bp-spring-back, .fx .bp .bp-flowg { opacity: 0; transition: opacity .45s ease; }
+.fx .bp.is-on .bp-fine, .fx .bp.is-on .bp-holes, .fx .bp.is-on .bp-lugs, .fx .bp.is-on .bp-pad, .fx .bp.is-on .bp-dim, .fx .bp.is-on .bp-mark, .fx .bp.is-on .bp-cut, .fx .bp.is-on .bp-sect,
+.fx .bp.is-on .bp-acc > :not(.bp-solid), .fx .bp.is-on .bp-axis, .fx .bp.is-on .bp-spring-back, .fx .bp.is-on .bp-flowg { opacity: 1; transition: opacity 1.1s ease 1.1s; }
+.fx .bp.is-on .bp-axis { transition-delay: 0s; }
+.fx .bp .bp-solid { fill-opacity: 0; transition: fill-opacity .4s; }
+.fx .bp.is-on .bp-solid { fill-opacity: 1; transition: fill-opacity .8s ease 1.2s; }
+.fx .bp-acc > .bp-spring, .fx .bp-acc > .bp-spring-back { transition-delay: .6s; }
 .fx-reduce .bp [pathLength] { stroke-dashoffset: 0 !important; }
-.fx-reduce .bp-fine, .fx-reduce .bp-holes, .fx-reduce .bp-lugs, .fx-reduce .bp-pad, .fx-reduce .bp-dim, .fx-reduce .bp-mark, .fx-reduce .bp-caliper circle { opacity: 1 !important; }
-.fx .bp-axis [pathLength] { stroke-dasharray: 18 6 2 6; stroke-dashoffset: 0; }
+.fx-reduce .bp * { opacity: 1; }
+
+/* Which drawing is showing: five small switches with a timer bar on the active one. */
+.bp-caption { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 30px; }
+.bp-caption button { position: relative; overflow: hidden; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.12); color: var(--muted-dark); border-radius: 999px; padding: 7px 14px; font-size: .84rem; cursor: pointer; transition: color .3s, border-color .3s, background .3s; }
+.bp-caption button:hover { color: #fff; border-color: rgba(255,255,255,.3); }
+.bp-caption button[aria-pressed="true"] { color: #fff; border-color: rgba(227,165,63,.6); background: rgba(227,165,63,.1); }
+.bp-caption i { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: var(--gold); transform-origin: 0 50%; transform: scaleX(0); }
+.bp-caption button.run i { animation: capRun var(--cycle, 7s) linear forwards; }
+.bp-caption.paused button.run i { animation-play-state: paused; }
+@keyframes capRun { to { transform: scaleX(1); } }
+.fx-reduce .bp-caption i { display: none; }
+@media (max-width: 960px) { .bp-caption { display: none; } }
+
+/* Part-group cards: the drawing is the picture, the photo sits faintly behind it. */
+.tcard .tc-media img { opacity: .22; filter: grayscale(1) contrast(1.1); transition: opacity .6s, filter .6s; transform: none; }
+.tcard:hover .tc-media img { opacity: .38; filter: grayscale(.4); }
+.tc-art { position: absolute; z-index: -1; left: 0; right: 0; top: -2%; height: 58%; display: grid; place-items: center; pointer-events: none; }
+.tc-art .bp { width: 78%; height: auto; aspect-ratio: 1; max-height: 100%; }
+.tcard .bp-axis { display: none; }
+.tcard .bp text, .tcard .bp-dim { display: none; }
+.tcard::before { background: linear-gradient(0deg, rgba(19,24,29,.98) 0%, rgba(19,24,29,.85) 36%, rgba(19,24,29,.2) 70%, rgba(19,24,29,0) 100%); }
 
 @media (max-width: 960px) {
   .hero-art { top: 0; right: -42vw; width: 105vw; transform: none; opacity: .38; }
   .ph-art { right: -40vw; width: 100vw; opacity: .35; }
 }
+
+/* ---------- Part-number ticker ---------- */
+.ticker { background: #0E1215; border-top: 1px solid var(--line-dark); border-bottom: 1px solid var(--line-dark); overflow: hidden; }
+.ticker-row { display: flex; width: max-content; animation: tick 80s linear infinite; }
+.ticker:hover .ticker-row, .ticker:focus-within .ticker-row { animation-play-state: paused; }
+.ticker-row a, .ticker-dup a { display: inline-flex; align-items: baseline; gap: 10px; padding: 15px 28px; color: var(--muted-dark); text-decoration: none; white-space: nowrap; border-right: 1px solid var(--line-dark); transition: color .25s, background .25s; }
+.ticker-dup { display: flex; }
+.ticker a:hover { color: #fff; background: rgba(255,255,255,.03); }
+.ticker b { color: #fff; font-weight: 640; font-size: .9rem; }
+.ticker .pn { color: var(--gold-2); font-size: .92rem; }
+.ticker em { font-style: normal; font-size: .86rem; }
+@keyframes tick { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .ticker { overflow-x: auto; } .ticker-row { animation: none; } .ticker-dup { display: none; } }
+
+/* ---------- Exploded brake corner (scroll takes it apart) ---------- */
+.xsec { position: relative; height: 240vh; padding: 0; background: var(--white); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.xsec-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; align-items: center; overflow: hidden; }
+.xsec-grid { display: grid; grid-template-columns: .8fr 1.2fr; gap: clamp(24px, 4vw, 64px); align-items: center; width: 100%; }
+.xsec-copy h2 { max-width: 16ch; }
+.xsec-copy .lede { margin: 18px 0 28px; }
+.xsec-meter { display: flex; align-items: center; gap: 14px; margin-top: 32px; font-size: .88rem; color: var(--muted); }
+.xsec-meter i { width: 160px; height: 2px; background: var(--line); position: relative; overflow: hidden; }
+.xsec-meter s { position: absolute; inset: 0; background: var(--gold-deep); transform-origin: 0 50%; transform: scaleX(0); }
+.xv { width: 100%; height: auto; overflow: visible; }
+.xv * { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.xv .xv-axis { stroke: rgba(22,27,32,.25); stroke-dasharray: 18 6 2 6; }
+.xv .bp-main > * { stroke: rgba(22,27,32,.78); stroke-width: 1.4; }
+.xv .bp-fine > *, .xv .bp-fine path { stroke: rgba(22,27,32,.3); stroke-width: 1; }
+.xv .bp-acc > *, .xv .bp-acc path, .xv .bp-acc rect, .xv .bp-acc circle { stroke: #B27416; stroke-width: 1.6; }
+.xv .bp-solid { fill: var(--white) !important; }
+.xp { transform-box: view-box; will-change: transform; }
+.xv-all { transform-box: view-box; }
+.xl path { stroke: #B27416; stroke-width: 1; }
+.xl circle { fill: #B27416 !important; stroke: none; }
+.xl text { stroke: none; }
+.xl-t { fill: var(--text) !important; font: 650 17px var(--f-body); }
+.xl-s { fill: var(--muted) !important; font: 400 13.5px var(--f-body); }
+.fx .xl { opacity: 0; transition: opacity .5s ease; }
+.fx .xv.exploded .xl { opacity: 1; transition: opacity .8s ease .1s; }
+.fx .xv [pathLength] { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.8s var(--ease-io); }
+.fx .xv.is-on [pathLength] { stroke-dashoffset: 0; }
+@media (max-width: 900px) { .xsec { height: 200vh; } .xsec-grid { grid-template-columns: 1fr; gap: 8px; } .xsec-copy .lede { margin: 12px 0 18px; } .xsec-meter { display: none; } .xsec-copy h2 { font-size: clamp(1.6rem, 6.4vw, 2.2rem); } }
+@media (prefers-reduced-motion: reduce) { .xsec { height: auto; padding: clamp(64px, 9vw, 112px) 0; } .xsec-sticky { position: static; height: auto; } }
 
 /* ---------- Odometer (heritage) ---------- */
 .odo-stage { display: grid; justify-items: center; gap: 22px; }
@@ -831,3 +908,5 @@ body:has(.hero, .page-hero) .site-header:not(.scrolled) { background: transparen
 .odo-foot { display: flex; justify-content: space-between; margin-top: 10px; font-size: .84rem; color: var(--muted-dark); padding: 0 4px; }
 .odo-foot [data-odo-label] { font-variant-numeric: tabular-nums; color: var(--steel); }
 .odo-cap { color: var(--muted-dark); text-align: center; max-width: 30ch; margin: 0; font-size: .95rem; }
+.fx .bp .bp-waves { opacity: 0; transition: opacity .4s; }
+.fx .bp.is-on .bp-waves { opacity: 1; transition: opacity 1s ease 1.4s; }
