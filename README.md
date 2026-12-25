@@ -1,4 +1,4 @@
-# Spare Autos website (v3.2.1, December 2026)
+# Spare Autos website (v3.2.2, December 2026)
 
 A static site: 32 pages, no server, no database, no prices online. Live at https://ronitchawla21.github.io/spare-autos-website/
 
@@ -13,7 +13,7 @@ Settings at the top of `build.py`:
 
 | Setting | What it does | Now |
 | --- | --- | --- |
-| `HOURS`, `HOURS_SCHEMA` | Opening hours in the header, footer, contact page and Google data | Empty until Papa confirms them; the site says "Call before you visit" |
+| `HOURS`, `HOURS_SCHEMA` | Opening hours in the header, footer, contact page and Google data | Mon–Sat, 10 am – 7 pm, closed Sunday (confirmed by Ronit, 25 Dec 2026). Keep the Google listing the same |
 | `MUMBAI_ADDR` | Mumbai office address | Area only, until Papa confirms the full address can be public |
 | `ANALYTICS` | Visit counting (`ga4` or `goatcounter` plus an ID) | Google Analytics, G-1KZM5PCX95, in the spareautos2025 account. Loads only after the visitor presses Allow. Keep "Enhanced measurement" off in Google Analytics, or catalogue searches would be recorded |
 | `GOOGLE_VERIFY`, `BING_VERIFY` | Search Console and Bing codes | Empty. Google is verified by the file `googlebf449279bd3a4d26.html`; do not delete it |
@@ -39,10 +39,11 @@ Settings at the top of `build.py`:
 
 ## Rules for wording
 
-Only publish what Papa has confirmed or what the supplier papers show. Removed in v3.2 because nothing supported them: "same working day" quotes, opening hours, "closed Sundays", "parts workshops reorder most".
+Only publish what Papa has confirmed or what the supplier papers show. Removed in v3.2 because nothing supported them: "same working day" quotes, opening hours (confirmed and back since v3.2.2), "parts workshops reorder most".
 
 ## Version history
 
+- v3.2.2: opening hours shown again after they were confirmed.
 - v3.2.1: Google Analytics switched on with a consent notice; Search Console verification file.
 - v3.2: brand and car-make pages, privacy page, security policy, local fonts, link previews, enquiry source line, analytics hook (off), accessibility fixes.
 - v3.1: five animated part drawings, exploded brake corner, part-number ticker.

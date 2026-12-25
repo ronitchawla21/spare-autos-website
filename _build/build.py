@@ -9,15 +9,15 @@ import drawings as DW
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.dirname(HERE)   # the website folder (this script lives in website/_build)
 BASE = 'https://ronitchawla21.github.io/spare-autos-website/'   # change here when a custom domain is set up
-VER = '11'
+VER = '12'
 PHONE = '+91 98101 36444'
 TEL = '+919810136444'
 WA = '919810136444'
 EMAIL = 'spareautos2025@gmail.com'
-# Opening hours: leave HOURS empty until Papa confirms them. When set, e.g. HOURS = 'Mon–Sat, 10 am – 7 pm' and
+# Opening hours. If they are ever in doubt, set both to '' and the site says "Call before you visit". When set, e.g. HOURS = 'Mon–Sat, 10 am – 7 pm' and
 # HOURS_SCHEMA = 'Mo-Sa 10:00-19:00', the hours appear in the header, footer, contact page and Google data.
-HOURS = ''
-HOURS_SCHEMA = ''
+HOURS = 'Mon–Sat, 10 am – 7 pm'      # confirmed by Ronit, 25 Dec 2026; same as the Google listing
+HOURS_SCHEMA = 'Mo-Sa 10:00-19:00'
 HOURS_TEXT = HOURS or 'Call before you visit'
 # Web analytics: empty = nothing is loaded and nothing is counted.
 #   GA4:         ANALYTICS = {'provider': 'ga4', 'id': 'G-XXXXXXX'}   (asks the visitor first; keep 'Enhanced measurement' OFF in Google Analytics)
@@ -1203,7 +1203,7 @@ def contact():
       <a class="card reveal" href="tel:{TEL}" style="text-decoration:none"><div class="ic">{I["phone"]}</div><h2 class="h3">Call</h2><p>{PHONE}</p></a>
       <a class="card reveal" href="https://wa.me/{WA}" target="_blank" rel="noopener" style="text-decoration:none"><div class="ic" style="color:var(--wa)">{I["wa"]}</div><h2 class="h3">WhatsApp</h2><p>Fastest for quotes and photos</p></a>
       <a class="card reveal" href="mailto:{EMAIL}" style="text-decoration:none"><div class="ic">{I["mail"]}</div><h2 class="h3">Email</h2><p style="word-break:break-all">{EMAIL}</p></a>
-      <div class="card reveal"><div class="ic">{I["clock"]}</div><h2 class="h3">{"Hours" if HOURS else "Visiting us"}</h2><p>{HOURS or "Call or WhatsApp first, so your parts are ready."}</p></div>
+      <div class="card reveal"><div class="ic">{I["clock"]}</div><h2 class="h3">{"Hours" if HOURS else "Visiting us"}</h2><p>{HOURS + "<br>Closed Sunday" if HOURS else "Call or WhatsApp first, so your parts are ready."}</p></div>
     </div>
     <div class="locs">
       {loc("West · Head office", "Mumbai", MUMBAI_ADDR, "MIDC Andheri East Mumbai Maharashtra", 14, "warehouse.webp")}
