@@ -34,7 +34,7 @@
   function choice(v) { try { if (v) localStorage.setItem('sa-analytics', v); return localStorage.getItem('sa-analytics'); } catch (e) { return v || null; } }
   function ask() {
     var d = document.createElement('div'); d.className = 'consent'; d.setAttribute('role', 'region'); d.setAttribute('aria-label', 'Visit counting');
-    d.innerHTML = '<p>May we count visits and clicks to improve this site? <a href="privacy.html" style="color:#fff">Privacy</a></p><button class="btn small" type="button" data-c="yes">Allow</button><button class="btn small ghost" type="button" data-c="no" style="color:#fff;border-color:rgba(255,255,255,.4)">No thanks</button>';
+    d.innerHTML = '<p>May we count visits and clicks to improve this site? <a href="privacy.html">Privacy</a></p><div><button type="button" data-c="no">No thanks</button><button type="button" data-c="yes">Allow</button></div>';
     d.addEventListener('click', function (e) { var b = e.target.closest('[data-c]'); if (!b) return; choice(b.dataset.c); d.remove(); if (b.dataset.c === 'yes') { window['ga-disable-' + A.id] = false; if (!window.gtag) startGA(); } });
     document.body.appendChild(d);
   }
@@ -46,7 +46,11 @@
     if (!document.querySelector('.consent')) ask();
   });
   if (A.provider === 'goatcounter') startGoat();
-  else if (A.provider === 'ga4') { var c = choice(); if (c === 'yes') startGA(); else if (c !== 'no' && navigator.doNotTrack !== '1') ask(); }
+  else if (A.provider === 'ga4') { var c = choice(); if (c === 'yes') startGA(); else if (c !== 'no' && navigator.doNotTrack !== '1') {
+    // Ask once the visitor starts reading, so the notice never sits on the first screen.
+    var later = function () { if (window.scrollY < window.innerHeight * 0.35) return; window.removeEventListener('scroll', later); if (!choice() && !document.querySelector('.consent')) ask(); };
+    window.addEventListener('scroll', later, { passive: true });
+  } }
 
   document.addEventListener('sa:event', function (e) { track(e.detail.name, e.detail.data); });
   document.addEventListener('click', function (e) {

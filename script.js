@@ -113,7 +113,7 @@
   }
   function renderQuote() {
     var n = quote.reduce(function (a, q) { return a + 1; }, 0);
-    $$('.q-count[data-qcount]').forEach(function (el) { el.textContent = n; });
+    $$('.q-count[data-qcount]').forEach(function (el) { el.textContent = n; el.classList.toggle('has', n > 0); });
     $$('[data-add]').forEach(function (b) {
       var on = quote.some(function (q) { return norm(q.pn) === norm(b.dataset.pn) && (q.b || '') === (b.dataset.brand || ''); });
       b.classList.toggle('added', on);
@@ -235,14 +235,17 @@
   function searchParts(parts, q, limit) {
     var nq = norm(q), words = q.toLowerCase().split(/\s+/).filter(Boolean), out = [];
     if (!nq) return out;
-    for (var i = 0; i < parts.length && out.length < (limit || 8); i++) {
+    for (var i = 0; i < parts.length; i++) {
       var p = parts[i];
       var hitPn = norm(p[0]).indexOf(nq) > -1 || norm(p[6]).indexOf(nq) > -1;
       var hay = (p[1] + ' ' + p[2] + ' ' + p[3] + ' ' + p[4] + ' ' + p[5]).toLowerCase();
       var hitText = words.length && words.every(function (w) { return hay.indexOf(w) > -1; });
-      if (hitPn || hitText) out.push(p);
+      // our own number that starts with what was typed comes first, then numbers containing it, then cross-references
+      var at = norm(p[0]).indexOf(nq);
+      if (hitPn || hitText) out.push([at === 0 ? 0 : at > 0 ? 1 : hitPn ? 2 : 3, i, p]);
     }
-    return out;
+    out.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+    return out.slice(0, limit || 8).map(function (r) { return r[2]; });
   }
 
   /* ---------- Search palette (Ctrl K) ---------- */
@@ -286,6 +289,26 @@
     else if (e.key === 'Escape') { closePalette(); closeLayers(); $$('.modal').forEach(closeModal); }
   });
 
+  /* ---------- Open now / closed, in India time ---------- */
+  var H = SA.hours, stat = $$('[data-open-status]');
+  if (H && stat.length) {
+    var DAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    var h12 = function (h) { return (h % 12 || 12) + (h < 12 ? ' am' : ' pm'); };
+    var openOn = function (d) { return H.days.indexOf(d.getUTCDay()) > -1 && (H.closed || []).indexOf(d.toISOString().slice(0, 10)) < 0; };
+    var tellHours = function () {
+      var now = new Date(Date.now() + 5.5 * 3600e3), hr = now.getUTCHours(), open = openOn(now) && hr >= H.from && hr < H.to, txt;   // UTC fields now read as India time
+      if (open) txt = 'Open now, until ' + h12(H.to);
+      else if (openOn(now) && hr < H.from) txt = 'Closed now, opens at ' + h12(H.from);
+      else {
+        var d = new Date(now), n = 0;
+        do { d.setUTCDate(d.getUTCDate() + 1); n++; } while (!openOn(d) && n < 14);
+        txt = 'Closed now, opens ' + (n === 1 ? 'tomorrow' : DAY[d.getUTCDay()]) + ' at ' + h12(H.from);
+      }
+      stat.forEach(function (el) { el.textContent = txt; el.classList.add('open-stat'); el.classList.toggle('is-open', open); });
+    };
+    tellHours(); setInterval(tellHours, 60000);
+  }
+
   /* ---------- Home: part finder ---------- */
   var finder = $('#finder');
   if (finder) {
@@ -298,7 +321,6 @@
     });
     function select(i) {
       tabs.forEach(function (t, j) { t.setAttribute('aria-selected', i === j ? 'true' : 'false'); t.tabIndex = i === j ? 0 : -1; $('#' + t.getAttribute('aria-controls')).hidden = i !== j; });
-      finder.style.setProperty('--tab', i);
     }
     var V = SA.vehicles || {};
     var mk = $('#v-make'), md = $('#v-model'), yy = $('#v-year'), gp = $('#v-group');
@@ -382,7 +404,8 @@
     if (params.get('make')) fm.value = params.get('make');
     if (params.get('avail')) fa.value = params.get('avail');
     function apply(keepPage) {
-      var q = fq.value.trim(), nq = norm(q), words = q.toLowerCase().split(/\s+/).filter(Boolean);
+      // "words in quotes" are matched together, so "brake disc" does not also find a pad set for a Discovery
+      var q = fq.value.trim(), nq = norm(q), quoted = /^"(.+)"$/.exec(q.toLowerCase()), words = quoted ? [quoted[1]] : q.toLowerCase().split(/\s+/).filter(Boolean);
       matches = data.filter(function (d) {
         if (fb.value && d.brand !== fb.value) return false;
         if (fg.value && d.group !== fg.value) return false;

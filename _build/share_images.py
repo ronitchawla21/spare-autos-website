@@ -4,12 +4,12 @@ import asyncio, os, re, sys, html
 from playwright.async_api import async_playwright
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.dirname(HERE)
 sys.path.insert(0, HERE); import drawings as DW
-PAGES = {'index': ('Genuine European car parts for Indian workshops', 'brakes'), 'catalogue': ('Parts catalogue: search by number, brand or car', 'brakes'),
+PAGES = {'index': ('Genuine European car parts for Indian workshops', 'brakes'), 'catalogue': ('Parts catalogue: search by number, brand or car', 'sensors'),
  'brakes': ('Brake pads, discs and sensors', 'brakes'), 'filters': ('Oil, air, cabin and fuel filters', 'filters'), 'suspension-steering': ('Control arms, links and bushings', 'suspension-steering'),
- 'engine-mounts': ('Engine and gearbox mounts', 'engine-mounts'), 'seals-gaskets': ('Oil seals and gaskets', 'seals-gaskets'), 'trade-account': ('Open a trade account', 'brakes')}
+ 'engine-mounts': ('Engine and gearbox mounts', 'engine-mounts'), 'seals-gaskets': ('Oil seals and gaskets', 'seals-gaskets'), 'trade-account': ('Open a trade account', 'filters')}
 for f in sorted(os.listdir(OUT)):
     if f.endswith('-parts.html'):
-        t = open(os.path.join(OUT, f), encoding='utf-8').read(); name = html.unescape(re.search(r'<h1>(.*?)<span', t, re.S).group(1)).strip()
+        t = open(os.path.join(OUT, f), encoding='utf-8').read(); name = html.unescape(re.search(r'<h1>(.*?) parts', t, re.S).group(1)).strip()
         n = re.search(r'<div class="ph-facts"><div><b>(\d+)', t).group(1); art = re.search(r'data-art="([^"]+)"', t)
         PAGES[f[:-5]] = (f'{name} parts: {n} lines listed', art.group(1) if art else 'brakes')
 def page(title, art):

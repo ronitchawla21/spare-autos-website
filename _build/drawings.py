@@ -1,16 +1,21 @@
-"""Technical line drawings for the five part groups.
+"""Line drawings of the parts Spare Autos supplies, plus a delivery van.
+
+House rules: NO words, dimension lines or callouts inside a drawing (Ronit, 26 Dec 2026).
+What a part does is shown by how it moves. Names and counts belong in the page text.
 
 Every drawing shares one coordinate system (viewBox -560 -560 1120 1120, origin at the
-centre) and one vocabulary of classes, so the same CSS draws them in and fx.js animates
-them:
+centre) and one vocabulary of classes, so the same CSS draws them in and fx.js animates them:
   .bp-main   outlines with pathLength="1"  -> traced in / out
   .bp-fine   machining marks, hatching      -> fade
-  .bp-acc    amber accents (caliper, spring, flow)
-  [data-rotor]  turns continuously          (disc, seal shaft)
+  .bp-acc    amber accents (caliper, spring, clean oil, signal)
+  [data-rotor]  turns continuously          (disc, seal shaft, sensor ring)
   [data-rotor-rev] turns the other way      (seal garter spring)
+  [data-clamp] / [data-heat]                (brake: the caliper closes, the disc slows, the pads glow)
   [data-spring] / [data-lower]              (strut compresses and rebounds)
   [data-vib]                                (engine mount isolates a vibrating stud)
-  .bp-flow                                  (oil filter: dashes march along the flow path)
+  .bp-dots                                  (oil filter: grey dots go in, amber dots come out)
+  [data-signal]                             (wheel-speed sensor: one wave per tooth that passes)
+  [data-wheel] / [data-bob] / .bp-road      (van)
 Strokes are non-scaling, so lines stay 1-1.5 px sharp at any size.
 """
 import math
@@ -37,12 +42,16 @@ def _p(r, deg):
 
 def _wrap(inner, cls, label):
     return (f'<svg class="bp {cls}" viewBox="-560 -560 1120 1120" aria-hidden="true" focusable="false" data-part="{label}">'
-            f'<g class="bp-par" data-par><g class="bp-axis"><path d="M-540,0 H540 M0,-540 V540"{NS}/></g>{inner}</g></svg>')
+            f'<g class="bp-par" data-par>{inner}</g></svg>')
 
 
 # ------------------------------------------------------------------ brake disc + caliper
-def disc(cls='', dim=True):
-    rings = ''.join(f'<circle r="{r}"{NS}/>' for r in range(222, 326, 9))
+def _sector(r1, r2, a1, a2):
+    return (f'M{_p(r1,a1)} A{r1},{r1} 0 0,1 {_p(r1,a2)} L{_p(r2,a2)} A{r2},{r2} 0 0,0 {_p(r2,a1)} Z')
+
+
+def disc(cls=''):
+    rings = ''.join(f'<circle r="{r}"{NS}/>' for r in range(224, 326, 14))
     holes = []
     for k in range(30):
         base = k / 30 * 2 * math.pi
@@ -50,53 +59,37 @@ def disc(cls='', dim=True):
             a = base + j * 0.055
             holes.append(f'<circle cx="{rad*math.cos(a):.1f}" cy="{rad*math.sin(a):.1f}" r="5.5"{NS}/>')
     lugs = ''.join(f'<circle cx="{98*math.cos(k/5*2*math.pi - math.pi/2):.1f}" cy="{98*math.sin(k/5*2*math.pi - math.pi/2):.1f}" r="15"{NS}/>' for k in range(5))
-    bolts = ''.join(f'<circle cx="{170*math.cos(k/10*2*math.pi):.1f}" cy="{170*math.sin(k/10*2*math.pi):.1f}" r="3"{NS}/>' for k in range(10))
     cal = (f'M{_p(268,-40)} A268,268 0 0,1 {_p(268,40)} L{_p(312,46)} Q{_p(372,48)} {_p(392,30)} L{_p(398,12)} '
            f'L{_p(398,-12)} L{_p(392,-30)} Q{_p(372,-48)} {_p(312,-46)} Z')
-    pist = ''.join(f'<circle cx="{_pt(352,a)[0]:.1f}" cy="{_pt(352,a)[1]:.1f}" r="20"{NS}/>' for a in (-17, 17))
-    mounts = ''.join(f'<circle cx="{_pt(300,a)[0]:.1f}" cy="{_pt(300,a)[1]:.1f}" r="8"{NS}/>' for a in (-52, 52))
-    pad = 'M430,-118 Q470,-70 474,0 Q470,70 430,118 L448,124 Q494,72 498,0 Q494,-72 448,-124 Z'
-    dimg = ''
-    if dim:
-        dimg = (f'<g class="bp-dim"><path d="M{_p(352,200)} A352,352 0 0,1 {_p(352,250)}"{NS}/>'
-                f'<path d="M{_p(330,200)} L{_p(362,200)} M{_p(330,250)} L{_p(362,250)}"{NS}/>'
-                f'<text x="{_pt(378,226)[0]:.1f}" y="{_pt(378,226)[1]:.1f}">Ø 330</text></g>')
+    pist = ''.join(f'<circle cx="{_pt(338,a)[0]:.1f}" cy="{_pt(338,a)[1]:.1f}" r="22"{NS}/>' for a in (-17, 17))
     inner = f'''<g class="bp-rotor" data-rotor>
-  <g class="bp-main"><circle r="330"{NS}{PL}/><circle r="214"{NS}{PL}/><circle r="152"{NS}{PL}/><circle r="140"{NS}{PL}/><circle r="62"{NS}{PL}/><circle r="54"{NS}{PL}/></g>
-  <g class="bp-fine">{rings}</g><g class="bp-holes">{"".join(holes)}</g><g class="bp-lugs">{lugs}{bolts}</g>
-  <path class="bp-mark" d="M0,-330 V-300"{NS}/>
+  <g class="bp-main"><circle r="330"{NS}{PL}/><circle r="214"{NS}{PL}/><circle r="152"{NS}{PL}/><circle r="62"{NS}{PL}/></g>
+  <g class="bp-fine">{rings}</g><g class="bp-holes">{"".join(holes)}</g><g class="bp-lugs">{lugs}</g>
+  <path class="bp-mark" d="M0,-330 V-306"{NS}/>
 </g>
-<g class="bp-caliper bp-acc"><path class="bp-solid" d="{cal}"{NS}{PL}/>{pist}{mounts}</g>
-<g class="bp-pad"><path d="{pad}"{NS}/><path d="M400,0 H426"{NS}/></g>{dimg}'''
+<path class="bp-heat" data-heat d="M{_p(272,34)} A272,272 0 1,1 {_p(272,-34)}"/>
+<g class="bp-caliper bp-acc" data-clamp><path class="bp-solid" d="{cal}"{NS}{PL}/><path class="bp-padglow" data-heat d="{_sector(276, 304, -30, 30)}"/>{pist}</g>'''
     return _wrap(inner, cls, 'brakes')
 
 
 # ------------------------------------------------------------------ spin-on oil filter, half section
 def oil_filter(cls=''):
-    pleats = 'M44,-226 ' + ' '.join(f'L{44 + i*9},{250 if i % 2 else -226}' for i in range(1, 14))
-    perf = ''.join(f'<circle cx="18" cy="{y}" r="5"{NS}/>' for y in range(-220, 240, 40))
+    pleats = 'M48,-226 ' + ' '.join(f'L{48 + i*11},{250 if i % 2 else -226}' for i in range(1, 10))
     threads = ''.join(f'<path d="M-46,{y} H46"{NS}/>' for y in range(-356, -334, 6))
     flutes = ''.join(f'<path d="M{x},214 V288"{NS}/>' for x in range(-164, -12, 16))
+    cross = ''.join(f'<path class="bp-dots out" d="M160,{y} H20"{NS}/>' for y in (-150, 0, 150))
     inner = f'''<g class="bp-main">
   <rect x="-180" y="-270" width="360" height="570" rx="44"{NS}{PL}/>
   <rect x="-202" y="-312" width="404" height="42" rx="6"{NS}{PL}/>
   <rect x="-152" y="-334" width="304" height="22" rx="10"{NS}{PL}/>
   <rect x="-50" y="-362" width="100" height="28" rx="4"{NS}{PL}/>
 </g>
-<g class="bp-fine">{threads}{flutes}
-  <path d="M0,-270 V300" stroke-dasharray="3 7"{NS}/>
-  <path d="M10,-262 H170 M10,292 H170"{NS}/>
-</g>
-<g class="bp-cut">
-  <rect x="0" y="-262" width="36" height="526"{NS}/>{perf}
-  <path d="{pleats}"{NS}/>
-  <path d="M20,-238 Q90,-262 168,-238"{NS}/>
-  <path d="M6,246 l10,-12 l10,12 l10,-12"{NS}/>
-</g>
+<g class="bp-fine">{threads}{flutes}<path d="M0,-262 V292"{NS}/></g>
+<g class="bp-cut"><path d="M38,-240 V262"{NS}/><path d="{pleats}"{NS}/></g>
 <g class="bp-acc bp-flowg">
-  <path class="bp-flow" d="M118,-440 V-300 M118,-250 C118,-160 110,-60 112,120 C112,190 60,210 22,190 V-300 M22,-330 V-450"{NS}/>
-  <path class="bp-arrow" d="M108,-326 L118,-306 L128,-326 M12,-426 L22,-446 L32,-426"{NS}/>
-  <text x="134" y="-420">Oil in</text><text x="-108" y="-436">Clean oil out</text>
+  <path class="bp-dots in" d="M112,-450 V-292 C112,-262 168,-262 168,-226 V206"{NS}/>
+  {cross}
+  <path class="bp-dots out" d="M18,232 V-470"{NS}/>
 </g>'''
     return _wrap(inner, cls, 'filters')
 
@@ -154,78 +147,127 @@ def engine_mount(cls=''):
   <path d="{bell}"{NS}{PL}/>
 </g>
 <g class="bp-fine"><g clip-path="url(#{cid})" class="bp-hatch">{hatch}</g>{studs}
-  <ellipse cx="0" cy="50" rx="104" ry="42" stroke-dasharray="6 6"{NS}/>
-  <path d="M-60,50 H60"{NS}/>
 </g>
 <g data-vib>
   <g class="bp-main"><rect x="-126" y="-126" width="252" height="36" rx="4"{NS}{PL}/><rect x="-18" y="-272" width="36" height="146"{NS}{PL}/></g>
   <g class="bp-fine">{threads}<rect x="-34" y="-200" width="68" height="22" rx="3"{NS}/></g>
 </g>
-<g class="bp-acc bp-waves">{waves}</g>
-<g class="bp-dim"><path d="M300,-126 H330 M300,172 H330 M316,-126 V172"{NS}/><text x="340" y="30">Damped travel</text></g>'''
+<g class="bp-acc bp-waves">{waves}</g>'''
     return _wrap(inner, cls, 'engine-mounts')
 
 
-# ------------------------------------------------------------------ radial shaft seal, front view + section
+# ------------------------------------------------------------------ radial shaft seal around a turning shaft
 def oil_seal(cls=''):
-    ticks = ''.join(f'<path d="M{_p(96,a)} L{_p(128,a)}"{NS}/>' for a in range(0, 360, 30))
-    sect = ('M392,-120 H520 V-96 H418 V96 H520 V120 H392 Z '
-            'M418,-70 Q470,-64 486,-20 L506,-8 L486,4 Q470,60 418,70')
+    bolts = ''.join(f'<circle cx="{_pt(84,a)[0]:.1f}" cy="{_pt(84,a)[1]:.1f}" r="13"{NS}/>' for a in range(30, 390, 60))
+    drops = ''.join(f'<circle cx="{_pt(238 + (k % 3) * 9, k * 24)[0]:.1f}" cy="{_pt(238 + (k % 3) * 9, k * 24)[1]:.1f}" r="4"/>' for k in range(15))
     inner = f'''<g class="bp-main">
-  <circle r="304"{NS}{PL}/><circle r="282"{NS}{PL}/><circle r="166"{NS}{PL}/><circle r="152"{NS}{PL}/>
+  <circle r="330"{NS}{PL}/><circle r="304"{NS}{PL}/><circle r="206"{NS}{PL}/><circle r="164"{NS}{PL}/>
 </g>
-<g class="bp-fine"><circle r="250"{NS}/><circle r="214"{NS}/><circle r="140" stroke-dasharray="4 8"{NS}/></g>
-<g class="bp-rotor" data-rotor>{''.join(f'<g class="bp-fine">{ticks}</g>')}</g>
-<g class="bp-acc" data-rotor-rev><circle r="186" class="bp-garter"{NS}/></g>
-<g class="bp-sect"><path class="bp-main-sect" d="{sect}"{NS}/><circle cx="488" cy="-36" r="13"{NS}/>
-  <path d="M304,0 H392" stroke-dasharray="6 6"{NS}/><text x="392" y="-140">Section A–A</text></g>'''
+<g class="bp-orbit" data-rotor-slow>{drops}</g>
+<g class="bp-rotor" data-rotor>
+  <g class="bp-main"><circle r="146"{NS}{PL}/></g>
+  <g class="bp-fine"><circle r="116"{NS}/><circle r="34"{NS}/>{bolts}</g>
+  <path class="bp-mark" d="M0,-146 V-124"{NS}/>
+</g>
+<g class="bp-acc" data-rotor-rev><circle r="185" class="bp-garter"{NS}/></g>'''
     return _wrap(inner, cls, 'seals-gaskets')
 
 
-DRAW = {'brakes': disc, 'filters': oil_filter, 'suspension-steering': strut, 'engine-mounts': engine_mount, 'seals-gaskets': oil_seal}
+# ------------------------------------------------------------------ wheel-speed sensor over a toothed ring
+def sensor(cls=''):
+    n, ro, ri, cy = 36, 300, 268, 110
+    pts = []
+    for k in range(n):
+        for a, r in ((0, ri), (2.2, ro), (5.0, ro), (7.2, ri)):
+            pts.append(_p(r, k * 360 / n + a))
+    spokes = ''.join(f'<circle cx="{_pt(150,a)[0]:.1f}" cy="{_pt(150,a)[1]:.1f}" r="30"{NS}/>' for a in range(-90, 270, 72))
+    # resting wave, redrawn by fx.js in step with the teeth
+    wave = 'M36,-452 C60,-452 72,-452 96,-452 ' + ' '.join(f'L{x},{-452 - 26 * math.sin((x - 96) / 52 * 2 * math.pi) * min(1, (x - 96) / 90):.1f}' for x in range(98, 401, 4))
+    gid = _id('bpfade')
+    inner = f'''<defs><linearGradient id="{gid}" gradientUnits="userSpaceOnUse" x1="36" y1="0" x2="400" y2="0"><stop offset=".55" stop-color="#E3A53F"/><stop offset="1" stop-color="#E3A53F" stop-opacity="0"/></linearGradient></defs>
+<g transform="translate(-24,26) scale(.94)"><g transform="translate(0,{cy})">
+  <g class="bp-rotor" data-rotor data-teeth="{n}">
+    <g class="bp-main"><path d="M{" L".join(pts)} Z"{NS}{PL}/><circle r="226"{NS}{PL}/><circle r="70"{NS}{PL}/></g>
+    <g class="bp-fine"><circle r="246"{NS}/>{spokes}</g>
+  </g>
+</g>
+<g class="bp-main">
+  <rect x="-34" y="-338" width="68" height="132" rx="8"{NS}{PL}/>
+  <rect x="-60" y="-372" width="120" height="34" rx="8"{NS}{PL}/>
+  <path d="M0,-372 V-410 Q0,-452 36,-452"{NS}{PL}/>
+</g>
+<g class="bp-fine"><path d="M-34,-316 H34 M-34,-300 H34"{NS}/><circle cx="-40" cy="-355" r="7"{NS}/><circle cx="40" cy="-355" r="7"{NS}/></g>
+<g class="bp-acc"><path class="bp-tip" d="M-34,-206 H34"{NS}/><path data-signal d="{wave}" style="stroke:url(#{gid})"{NS}/></g></g>'''
+    return _wrap(inner, cls, 'sensors')
+
+
+# ------------------------------------------------------------------ delivery van, side view
+def _wheel(x, y, r):
+    sp = ''.join(f'<path d="M{_p(r*.2,a)} L{_p(r*.56,a)}"{NS}/>' for a in range(0, 360, 72))
+    return (f'<g transform="translate({x},{y})"><circle class="v-tyre" r="{r}"{NS}/><g data-wheel><circle r="{r*.62:.0f}"{NS}/><circle r="{r*.14:.0f}"{NS}/>{sp}</g></g>')
+
+
+def _van_body():
+    return (f'<path class="bp-solid" d="M-330,150 H-392 Q-412,150 -412,128 V-128 Q-412,-160 -380,-160 H98 Q132,-160 154,-134 L246,-24 '
+            f'Q252,-16 264,-12 L372,18 Q412,30 412,72 V128 Q412,150 390,150 H352 A86,86 0 0,0 180,150 H-158 A86,86 0 0,0 -330,150 Z"{NS}{PL}/>'
+            f'<path d="M66,-120 H98 Q112,-120 122,-108 L192,-22 H66 Z"{NS}{PL}/>')
+
+
+def _van_boxes():
+    b = ((-388, -34, 92, 84), (-370, -94, 58, 60), (-284, -6, 70, 56), (-200, -58, 104, 108), (-84, -14, 82, 64))   # all stand on the shelf at y = 50
+    return ''.join(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="4"{NS}/><path d="M{x+w*.38:.0f},{y} v{h*.24:.0f} h{w*.24:.0f} v{-h*.24:.0f}"{NS}/>' for x, y, w, h in b)
+
+
+def van(cls=''):
+    inner = f'''<g data-bob><g class="bp-main">{_van_body()}</g>
+  <g class="bp-fine"><path d="M34,-160 V150 M-412,50 H34 M52,24 H84"{NS}/><rect x="380" y="52" width="24" height="30" rx="6"{NS}/></g>
+  <g class="bp-acc bp-boxes">{_van_boxes()}</g></g>
+<g class="bp-main bp-wheels">{_wheel(-244, 150, 70)}{_wheel(266, 150, 70)}</g>
+<path class="bp-road" d="M-540,222 H540"{NS}/>'''
+    return _wrap(inner, cls, 'van')
+
+
+def van_small():
+    """The same van for the Mumbai to Delhi line: only the outline and the wheels."""
+    return (f'<svg class="rv" viewBox="-424 -172 848 396" aria-hidden="true" focusable="false"><g data-bob>{_van_body().replace(PL, "")}'
+            f'<path d="M34,-160 V150"{NS}/></g>{_wheel(-244, 150, 70)}{_wheel(266, 150, 70)}</svg>')
+
+
+DRAW = {'brakes': disc, 'filters': oil_filter, 'suspension-steering': strut, 'engine-mounts': engine_mount, 'seals-gaskets': oil_seal,
+        'sensors': sensor, 'van': van}
 
 
 def for_group(slug, cls=''):
-    f = DRAW.get(slug, disc)
-    return f(cls, dim=False) if f is disc else f(cls)
+    return DRAW.get(slug, disc)(cls)
 
 
 # ------------------------------------------------------------------ exploded brake corner, side view
-def exploded(labels):
+def exploded():
     """Side elevation of a brake corner. Parts carry data-x / data-y: how far each moves
     (in viewBox units) when the assembly is fully exploded. fx.js interpolates by scroll."""
     vanes = ''.join(f'<path d="M392,{y} H408"{NS}/>' for y in range(56, 548, 14))
     pad_fr = lambda x0, w: f'<rect x="{x0}" y="78" width="{w}" height="150" rx="6"{NS}{PL}/>'
-    L = labels
-    def label(x, y, lx, ly, title, sub, anchor='start'):
-        return (f'<g class="xl"><path d="M{x},{y} L{lx},{ly}"{NS}/><circle cx="{x}" cy="{y}" r="4"/>'
-                f'<text x="{lx + (8 if anchor == "start" else -8)}" y="{ly - 6}" text-anchor="{anchor}" class="xl-t">{title}</text>'
-                f'<text x="{lx + (8 if anchor == "start" else -8)}" y="{ly + 16}" text-anchor="{anchor}" class="xl-s">{sub}</text></g>')
-    return f'''<svg class="xv" viewBox="90 -160 1000 800" role="img" aria-label="Exploded side view of a brake corner: hub, brake disc, two brake pads, wear sensor and caliper">
-  <path class="xv-axis" d="M60,300 H1140"{NS}/>
+    return f'''<svg class="xv" viewBox="190 -150 800 760" role="img" aria-label="Exploded side view of a brake corner: hub, brake disc, two brake pads, wear sensor and caliper">
+  <path class="xv-axis" d="M205,300 H985"{NS}/>
   <g class="xv-all" data-xall>
-    <g class="xp" data-x="0" data-y="0">
+    <g class="xp" data-part="hub" data-x="0" data-y="0">
       <g class="bp-main"><rect x="232" y="238" width="68" height="124" rx="6"{NS}{PL}/><rect x="300" y="168" width="30" height="264" rx="4"{NS}{PL}/></g>
       <g class="bp-fine"><path d="M330,206 H362 M330,394 H362 M330,300 H350"{NS}/></g>
     </g>
-    <g class="xp" data-x="300" data-y="0">
+    <g class="xp" data-part="discs" data-x="300" data-y="0">
       <g class="bp-main"><path d="M332,196 H380 V40 H420 V560 H380 V404 H332 Z"{NS}{PL}/></g>
       <g class="bp-fine"><path d="M392,40 V560 M408,40 V560"{NS}/>{vanes}</g>
-      {label(400, 560, 430, 610, "Brake discs", L["discs"])}
     </g>
-    <g class="xp" data-x="160" data-y="0">
+    <g class="xp" data-part="sensors" data-x="160" data-y="0">
       <g class="bp-main">{pad_fr(352, 26)}</g><g class="bp-fine"><path d="M366,78 V228"{NS}/></g>
       <g class="bp-acc"><path d="M352,120 C320,120 318,30 270,20"{NS}/><rect x="262" y="12" width="16" height="16" rx="3"{NS}/></g>
-      {label(270, 20, 130, 20, "Wear sensors", L["sensors"], "end")}
     </g>
-    <g class="xp" data-x="470" data-y="0">
+    <g class="xp" data-part="pads" data-x="470" data-y="0">
       <g class="bp-main">{pad_fr(422, 26)}</g><g class="bp-fine"><path d="M434,78 V228"{NS}/></g>
-      {label(448, 228, 520, 300, "Brake pad sets", L["pads"])}
     </g>
-    <g class="xp" data-x="300" data-y="-150">
+    <g class="xp" data-part="caliper" data-x="300" data-y="-150">
       <g class="bp-acc"><path class="bp-solid" d="M338,250 V62 Q338,30 370,30 H432 Q474,30 474,62 V250 H452 V76 H360 V250 Z"{NS}{PL}/>
       <rect x="342" y="108" width="16" height="92" rx="4"{NS}/><circle cx="406" cy="52" r="7"{NS}/></g>
-      {label(474, 80, 560, 40, "Caliper", L["caliper"])}
     </g>
   </g>
 </svg>'''

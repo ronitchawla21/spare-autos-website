@@ -9,7 +9,7 @@ import drawings as DW
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.dirname(HERE)   # the website folder (this script lives in website/_build)
 BASE = 'https://ronitchawla21.github.io/spare-autos-website/'   # change here when a custom domain is set up
-VER = '12'
+VER = '13'
 PHONE = '+91 98101 36444'
 TEL = '+919810136444'
 WA = '919810136444'
@@ -18,6 +18,9 @@ EMAIL = 'spareautos2025@gmail.com'
 # HOURS_SCHEMA = 'Mo-Sa 10:00-19:00', the hours appear in the header, footer, contact page and Google data.
 HOURS = 'Mon–Sat, 10 am – 7 pm'      # confirmed by Ronit, 25 Dec 2026; same as the Google listing
 HOURS_SCHEMA = 'Mo-Sa 10:00-19:00'
+# Drives the live 'Open now' line (India time). days: 1 = Monday ... 6 = Saturday, 0 = Sunday.
+# Add closed dates as they are confirmed, e.g. '2027-01-26'. Change this together with HOURS and the Google listing.
+OPEN = {'days': [1, 2, 3, 4, 5, 6], 'from': 10, 'to': 19, 'closed': []}
 HOURS_TEXT = HOURS or 'Call before you visit'
 # Web analytics: empty = nothing is loaded and nothing is counted.
 #   GA4:         ANALYTICS = {'provider': 'ga4', 'id': 'G-XXXXXXX'}   (asks the visitor first; keep 'Enhanced measurement' OFF in Google Analytics)
@@ -107,7 +110,7 @@ GROUPS = [
          note='Zimmermann discs are available on request.'),
     dict(slug='filters', name='Filters', cat='Filters', img='filters.webp', img2='service.webp', num='02',
          short='Oil, air, cabin and fuel filters for every service interval.',
-         intro='Service filters that workshops reorder every week: MANN-FILTER and Hella oil, air, cabin and fuel filters, catalogued by OE number so the right element goes in first time.',
+         intro='MANN-FILTER and Hella oil, air, cabin and fuel filters, catalogued by OE number so the right element goes in first time.',
          types=[('Oil filters', r'oil'), ('Air filters', r'^air|air filter'), ('Cabin filters', r'cabin'), ('Fuel filters', r'fuel'), ('Other filters', r'.')],
          note='Hengst filtration is also supplied.'),
     dict(slug='suspension-steering', name='Suspension & steering', cat='Suspension & steering', img='suspension.webp', img2='workshop-lift.webp', num='03',
@@ -369,13 +372,11 @@ def header(active):
     return f'''<div class="topbar" role="region" aria-label="Contact details">
   <div class="wrap">
     <div class="tb-left">
-      <span class="tb-item">{I["pin"]} Mumbai · Delhi</span>
-      <span class="tb-item tb-hide-sm">{I["clock"]} {HOURS_TEXT}</span>
-      <span class="tb-item tb-hide-sm">{I["truck"]} Pan-India dispatch</span>
+      <span class="tb-item" data-open-status>{HOURS_TEXT}</span>
     </div>
     <div class="tb-right">
-      <a class="tb-item" href="tel:{TEL}">{I["phone"]} {PHONE}</a>
-      <a class="tb-item tb-hide-sm" href="mailto:{EMAIL}">{I["mail"]} {EMAIL}</a>
+      <a class="tb-item" href="tel:{TEL}">{PHONE}</a>
+      <a class="tb-item tb-hide-sm" href="mailto:{EMAIL}">{EMAIL}</a>
     </div>
   </div>
 </div>
@@ -387,7 +388,7 @@ def header(active):
     </a>
     <nav class="nav" aria-label="Main">{''.join(items)}</nav>
     <div class="head-actions">
-      <button class="icon-btn" type="button" data-open-search aria-label="Ctrl K: search parts and pages">{I["search"]}<kbd aria-hidden="true">Ctrl K</kbd></button>
+      <button class="icon-btn" type="button" data-open-search aria-label="Search parts and pages" title="Search (Ctrl K)">{I["search"]}</button>
       <button class="btn small quote-btn" type="button" data-open-quote>{I["doc"]}<span class="qb-label">Quote list</span> <span class="q-count" data-qcount>0</span></button>
       <a class="btn small ghost hide-md" href="trade-account.html" style="color:#fff;border-color:rgba(255,255,255,.3)">Trade account</a>
       <button class="icon-btn menu-btn" type="button" data-open-menu aria-label="Open menu">{I["menu"]}</button>
@@ -414,7 +415,7 @@ def footer():
       <div>
         <a class="brand" href="index.html"><img src="assets/logo.webp" alt="" width="44" height="44"><span class="brand-name">Spare Autos<small>OEM &amp; aftermarket parts</small></span></a>
         <p style="margin-top:16px;max-width:38ch">Importer and distributor of genuine European car parts for workshops, retailers and dealers across India.</p>
-        <div class="chips" style="margin-top:14px"><span class="chip">In German car parts since 1961</span><span class="chip">GST registered</span><span class="chip">Registered importer (IEC)</span><span class="chip">Udyam MSME</span></div>
+        <p class="foot-note">In German car parts since 1961. GST registered, registered importer (IEC) and Udyam MSME.</p>
       </div>
       <div><p class="foot-h">Parts</p><ul>{groups}<li><a href="catalogue.html">Full catalogue</a></li><li><a href="sourcing.html">Hard-to-find parts</a></li></ul></div>
       <div><p class="foot-h">Car makes</p><ul>{"".join(f'<li><a href="{mk_slug(m)}">{e(m)} parts</a></li>' for m in MAKE_PAGES)}</ul></div>
@@ -491,13 +492,11 @@ def page_hero(title_html, lede, crumbs, img, ctas='', facts=None, eyebrow='', ar
     cr = '<li><a href="index.html">Home</a></li>' + ''.join((f'<li><a href="{u}">{e(t)}</a></li>' if u else f'<li aria-current="page">{e(t)}</li>') for t, u in crumbs)
     fx = ''
     if facts:
-        fx = '<div class="ph-facts">' + ''.join(f'<div><b>{v}</b><span>{e(k)}</span></div>' for v, k in facts) + '</div>'
+        fx = '<div class="ph-facts">' + ''.join(f'<div><b>{v}</b><span>{e(k)}</span></div>' for v, k in facts if v) + '</div>'
     return f'''<section class="page-hero on-dark">
-  <div class="ph-media"><img src="assets/img/{img}" alt="" fetchpriority="high"></div>
   <div class="ph-art" data-art="{art}" aria-hidden="true">{DW.for_group(art, "bp-small")}</div>
   <div class="wrap">
     <nav aria-label="Breadcrumb"><ol class="crumbs">{cr}</ol></nav>
-    {f'<span class="eyebrow">{eyebrow}</span>' if eyebrow else ''}
     <h1>{title_html}</h1>
     <p class="lede">{lede}</p>
     {f'<div class="hero-ctas">{ctas}</div>' if ctas else ''}
@@ -527,12 +526,22 @@ def part_row(p):
             f'<td class="c-desc">{desc}</td><td class="c-cat">{e(p["cat"])}</td><td class="c-make">{e(mk)}</td><td class="c-fit fit">{fit}</td>'
             f'<td class="c-avail">{avail(p)}</td><td class="act">{add_btn(p)}</td></tr>')
 
-def line_card(p):
-    fit = p['fits'] or (' / '.join(p['makes']) if p['makes'] else 'Ask us for fitment')
-    return (f'<article class="line-card spot"><div class="lc-top"><span class="lc-brand">{e(p["brand"])}</span>{avail(p)}</div>'
-            f'<div class="lc-pn">{e(p["pn"])}</div><div class="lc-desc">{e(p["desc"])}{(" · " + e(p["pos"])) if p["pos"] else ""}</div>'
-            f'<div class="lc-fit">{e(", ".join(p["makes"]) or "")}{" · " if p["makes"] and p["fits"] else ""}{e(p["fits"][:70])}</div>'
-            f'{add_btn(p, "btn small ghost")}</article>')
+def nice_fit(p, cap=44):
+    """Fitment as one short readable phrase: no shouting, no repeated make, never cut mid-name."""
+    mk, f = ' / '.join(p['makes']), p['fits']
+    f = re.sub(r'VW \(VOLKSWAGEN\)', 'VW', f)
+    f = re.sub(r'\b(AUDI|SKODA|BMW|MERCEDES|VOLVO|VOLKSWAGEN|SEAT)\b', lambda m: m.group(1) if m.group(1) == 'BMW' else m.group(1).title(), f)
+    f = re.sub(r'\bONWARDS\b,?\s*', 'onwards, ', f).strip(' ,(')
+    f = re.sub(r'\.\s+', ', ', f)
+    if not f or f.lower() in ('vw', mk.lower()): return mk or 'Ask us for fitment'
+    if p['makes'] and not any(f.lower().startswith(m.lower()) for m in p['makes']): f = f'{mk} {f}'
+    if len(f) > cap: f = f[:cap].rsplit(',', 1)[0].rstrip(' ,(') + ' and more'
+    return f
+
+def line_row(p):
+    pos = f' ({p["pos"].lower()})' if p['pos'] else ''
+    return (f'<li><b>{e(p["brand"])}</b><span class="pn">{e(p["pn"])}</span><span class="ln-d">{e(p["desc"][:1] + p["desc"][1:].replace("Filter", "filter"))}{pos}<small>{e(nice_fit(p))}</small></span>'
+            f'{add_btn(p, "btn small ghost")}</li>')
 
 def table(rows_html, tid='parts-table', body_id='parts-body'):
     return (f'<div class="table-wrap" id="{tid}"><table class="parts"><thead><tr><th>Brand</th><th>Part no.</th><th>Description</th><th class="c-cat">Group</th><th>Make</th><th>Fits</th><th>Availability</th><th><span class="sr-only">Add</span></th></tr></thead>'
@@ -607,6 +616,8 @@ def write(name, content):
     content = size_images(content)
     content = re.sub(r'\s*<span aria-hidden="true">→</span>', '', content)
     content = re.sub(r' →(?=</a>|</button>|</span>)', '', content)
+    content = re.sub(r'\s*<span class="eyebrow"[^>]*>.*?</span>', '', content)
+    content = re.sub(r'<span class=["\']gold["\']>(.*?)</span>', r'\1', content)
     with open(os.path.join(OUT, name), 'w') as f:
         f.write(re.sub(r'\n\s*\n+', '\n', content))
 
@@ -622,114 +633,21 @@ def fast_movers():
         if pool: picks.append(pool[0]); seen.add(pool[0]['pn'])
     return picks[:8]
 
-def blueprint(variant='hero'):
-    """Technical line drawing of a cross-drilled brake disc with a twin-piston caliper and an
-    exploded pad. Thin non-scaling strokes keep it crisp at any size. The rotor group turns (fx.js)."""
-    import math
-    ns = ' vector-effect="non-scaling-stroke"'
-    pl = ' pathLength="1"'
-    # machining rings on the friction face
-    rings = ''.join(f'<circle r="{r}"{ns}/>' for r in range(222, 326, 9))
-    # drilled holes: 3 staggered rows, 30 groups, offset to form the usual spiral pattern
-    holes = []
-    for k in range(30):
-        base = k / 30 * 2 * math.pi
-        for j, rad in enumerate((246, 272, 298)):
-            a = base + j * 0.055
-            holes.append(f'<circle cx="{rad*math.cos(a):.1f}" cy="{rad*math.sin(a):.1f}" r="5.5"{ns}/>')
-    lugs = ''.join(f'<circle cx="{98*math.cos(k/5*2*math.pi - math.pi/2):.1f}" cy="{98*math.sin(k/5*2*math.pi - math.pi/2):.1f}" r="15"{ns}/>' for k in range(5))
-    small_bolts = ''.join(f'<circle cx="{170*math.cos(k/10*2*math.pi):.1f}" cy="{170*math.sin(k/10*2*math.pi):.1f}" r="3"{ns}/>' for k in range(10))
-    # caliper outline wrapping the disc edge on the right, drawn as one closed path
-    def pt(r, deg):
-        a = math.radians(deg); return f'{r*math.cos(a):.1f},{r*math.sin(a):.1f}'
-    cal = (f'M{pt(268,-40)} A268,268 0 0,1 {pt(268,40)} L{pt(312,46)} '
-           f'Q{pt(372,48)} {pt(392,30)} L{pt(398,12)} L{pt(398,-12)} L{pt(392,-30)} Q{pt(372,-48)} {pt(312,-46)} Z')
-    pistons = f'<circle cx="{pt(352,-17).split(",")[0]}" cy="{pt(352,-17).split(",")[1]}" r="20"{ns}/><circle cx="{pt(352,17).split(",")[0]}" cy="{pt(352,17).split(",")[1]}" r="20"{ns}/>'
-    mounts = f'<circle cx="{pt(300,-52).split(",")[0]}" cy="{pt(300,-52).split(",")[1]}" r="8"{ns}/><circle cx="{pt(300,52).split(",")[0]}" cy="{pt(300,52).split(",")[1]}" r="8"{ns}/>'
-    # exploded brake pad, pulled out along the axis to the right
-    pad = 'M430,-118 Q470,-70 474,0 Q470,70 430,118 L448,124 Q494,72 498,0 Q494,-72 448,-124 Z'
-    dim = ''
-    if variant == 'hero':
-        dim = f'''<g class="bp-dim">
-      <path d="M{pt(352,200)} A352,352 0 0,1 {pt(352,250)}" fill="none"{ns}/>
-      <path d="M{pt(330,200)} L{pt(362,200)} M{pt(330,250)} L{pt(362,250)}"{ns}/>
-      <text x="{pt(378,226).split(",")[0]}" y="{pt(378,226).split(",")[1]}">Ø 330</text>
-      <path d="M512,0 L560,0 M536,-12 L536,12" {ns}/>
-    </g>'''
-    return f'''<svg class="bp bp-{variant}" viewBox="-560 -560 1120 1120" aria-hidden="true" focusable="false">
-  <g class="bp-par" data-par>
-    <g class="bp-axis"><path d="M-540,0 H540 M0,-540 V540"{ns}{pl}/></g>
-    <g class="bp-rotor" data-rotor>
-      <g class="bp-main"><circle r="330"{ns}{pl}/><circle r="214"{ns}{pl}/><circle r="152"{ns}{pl}/><circle r="140"{ns}{pl}/><circle r="54"{ns}{pl}/><circle r="62"{ns}{pl}/></g>
-      <g class="bp-fine">{rings}</g>
-      <g class="bp-holes">{"".join(holes)}</g>
-      <g class="bp-lugs">{lugs}{small_bolts}</g>
-      <path class="bp-mark" d="M0,-330 V-300"{ns}/>
-    </g>
-    <g class="bp-caliper"><path d="{cal}"{ns}{pl}/>{pistons}{mounts}</g>
-    <g class="bp-pad"><path d="{pad}"{ns}/><path d="M400,0 H426" {ns}/></g>
-    {dim}
-  </g>
-</svg>'''
-
-
-def disc_svg():
-    """Ventilated, cross-drilled brake disc with a stationary caliper. The rotor group spins with scroll (fx.js)."""
-    import math
-    grooves = ''.join(f'<circle r="{r:.1f}" />' for r in [112 + i * 2.6 for i in range(30)])
-    holes = []
-    for ring, rad in enumerate((128, 146, 164)):
-        for k in range(18):
-            a = (k / 18) * 2 * math.pi + ring * 0.12
-            holes.append(f'<circle cx="{rad*math.cos(a):.1f}" cy="{rad*math.sin(a):.1f}" r="4.2" />')
-    lugs = ''.join(f'<circle cx="{58*math.cos(k/5*2*math.pi - math.pi/2):.1f}" cy="{58*math.sin(k/5*2*math.pi - math.pi/2):.1f}" r="9" />' for k in range(5))
-    return f'''<svg class="disc" viewBox="-210 -210 420 420" role="img" aria-label="A cross-drilled brake disc with a caliper">
-  <defs>
-    <radialGradient id="dg" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#C3CAD0"/><stop offset=".55" stop-color="#7D868F"/><stop offset="1" stop-color="#4A535C"/></radialGradient>
-    <radialGradient id="hg" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#3A434C"/><stop offset="1" stop-color="#1B2127"/></radialGradient>
-    <linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2BC5E"/><stop offset="1" stop-color="#A86A12"/></linearGradient>
-  </defs>
-  <g class="rotor" data-spin>
-    <circle r="192" fill="url(#dg)"/>
-    <g fill="none" stroke="rgba(255,255,255,.10)" stroke-width=".7">{grooves}</g>
-    <g fill="#1B2127">{''.join(holes)}</g>
-    <circle r="104" fill="url(#hg)" stroke="#59626B" stroke-width="2"/>
-    <circle r="82" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="10"/>
-    <g fill="#0F1317">{lugs}</g>
-    <circle r="32" fill="#0F1317" stroke="#59626B" stroke-width="2"/>
-  </g>
-  <g class="caliper">
-    <path d="M118,-118 C170,-92 205,-40 205,0 C205,40 170,92 118,118 L100,96 C140,72 165,38 165,0 C165,-38 140,-72 100,-96 Z" fill="url(#cg)"/>
-    <rect x="160" y="-34" width="26" height="68" rx="8" fill="#7A4C0C" opacity=".55"/>
-  </g>
-</svg>'''
-
-
-def ticker():
-    picks, seen_b = [], collections.Counter()
-    for p in parts:
-        if p['stock'] and p['desc'] not in ('Brake part', 'Filter', 'Seal') and seen_b[p['brand']] < 4:
-            picks.append(p); seen_b[p['brand']] += 1
-        if len(picks) >= 24: break
-    items = ''.join(f'<a href="catalogue.html?q={quote(p["pn"])}"><b>{e(p["brand"])}</b><span class="pn">{e(p["pn"])}</span><em>{e(p["desc"])}</em></a>' for p in picks)
-    return f'''<div class="ticker" aria-label="A few part numbers from the catalogue"><div class="ticker-row">{items}<span aria-hidden="true" class="ticker-dup">{items.replace('<a ', '<a tabindex="-1" ')}</span></div></div>'''
-
 def exploded_section():
-    g = GROUPS[0]
-    cnt = dict(g['counts'])
-    def n(k):
-        v = cnt.get(k, 0); return f'{v} lines listed' if v else 'Ask us'
-    labels = {'discs': n('Brake discs') + ' · ATE, Textar', 'pads': n('Brake pad sets') + ' · Textar, ATE', 'sensors': n('Wheel-speed and wear sensors') + ' · Hella', 'caliper': 'Shown for fit; ask us for caliper parts'}
+    """The drawing carries no words. Pointing at a row lights up its part in the drawing (script in fx.js)."""
+    cnt = dict(GROUPS[0]['counts'])
+    rows = [('discs', 'Brake discs', 'Brake discs', '"brake disc"'), ('pads', 'Brake pad sets', 'Brake pad sets', 'pad'), ('sensors', 'Wheel-speed and wear sensors', 'Wheel-speed and wear sensors', 'wheel speed')]
+    li = ''.join(f'<li><a href="catalogue.html?group=Brakes&amp;q={quote(q)}" data-hl="{k}"><span>{t}</span><b>{cnt[c]}</b></a></li>' for k, t, c, q in rows if cnt.get(c))
     return f'''<section class="xsec" data-explode aria-labelledby="xsec-title">
   <div class="xsec-sticky">
     <div class="wrap xsec-grid">
       <div class="xsec-copy">
         <h2 id="xsec-title">Everything for the brake job, checked to fit together.</h2>
-        <p class="lede">Pads, discs and wear sensors for the same axle, matched by OE number, from one supplier and one invoice.</p>
-        <div class="hero-ctas"><a class="btn" href="brakes.html">See all brake parts</a><a class="btn ghost" href="catalogue.html?group=Brakes">Search brake lines</a></div>
-        <div class="xsec-meter" aria-hidden="true"><i><s data-x-meter></s></i><span>Scroll to take it apart</span></div>
+        <p class="lede">Matched by OE number for the same axle, from one supplier and on one invoice.</p>
+        <ul class="xlist" aria-label="Brake lines in the catalogue">{li}</ul>
+        <div class="hero-ctas"><a class="btn dark-btn" href="brakes.html">See all brake parts</a></div>
       </div>
-      <div class="xsec-art">{DW.exploded(labels)}</div>
+      <div class="xsec-art">{DW.exploded()}</div>
     </div>
   </div>
 </section>'''
@@ -747,22 +665,22 @@ def words(text):
     """Wrap each word for the hero line-rise (CSS staggers by --i)."""
     return ' '.join(f'<span class="w"><span style="--i:{i}">{e(w)}</span></span>' for i, w in enumerate(text.split()))
 
+STAGE = [(g['slug'], g['name']) for g in GROUPS] + [('sensors', 'Wheel-speed sensors')]   # hero drawings, in order
+
 def home():
     track_cards = []
     for i, g in enumerate(GROUPS):
-        track_cards.append(f'''<a class="tcard spot" href="{g["slug"]}.html">
-  <div class="tc-media"><img src="assets/img/{g["img"]}" alt="" loading="lazy"></div>
+        bn = g['brands'][:3]
+        track_cards.append(f'''<a class="tcard" href="{g["slug"]}.html">
   <div class="tc-art" aria-hidden="true">{DW.for_group(g["slug"], "bp-card")}</div>
   <div class="tc-body">
     <h3>{e(g["name"])}</h3>
-    <p>{e(g["short"])}</p>
-    <dl class="tc-meta"><div><dt>Lines listed</dt><dd>{g["n"]}</dd></div><div><dt>Brands</dt><dd>{e(", ".join(g["brands"][:3]))}</dd></div></dl>
-    <span class="tc-go">See all {e(g["name"].lower())}</span>
+    <p>{g["n"]} lines from {e(", ".join(bn[:-1]) + (" and " if len(bn) > 1 else "") + bn[-1])}</p>
   </div>
 </a>''')
-    track_cards.append(f'''<a class="tcard tcard-end" href="catalogue.html"><div class="tc-body"><h3>All {N} lines in one list</h3><p>Search by part number, brand or vehicle, and add straight to your quote list.</p><span class="tc-go">Open the catalogue</span></div></a>''')
-    brand_tiles = ''.join(f'''<a class="brand-tile spot" data-tilt href="{brand_href(b)}"><span class="borigin">{b["origin"]}</span>{bmark(b)}<p>{e(b["buy"])}</p><span class="tag {b["tc"]}">{b["tag"]}</span></a>''' for b in BRANDS)
-    movers = ''.join(line_card(p) for p in fast_movers())
+    track_cards.append(f'''<a class="tcard" href="catalogue.html"><div class="tc-art" aria-hidden="true">{DW.for_group("sensors", "bp-card")}</div><div class="tc-body"><h3>All {N} lines</h3><p>Search by part number, brand or vehicle</p></div></a>''')
+    brand_tiles = ''.join(f'''<a class="brand-tile" href="{brand_href(b)}"><span class="borigin">{b["origin"]}</span>{bmark(b)}<p>{e(b["buy"])}</p><span class="tag {b["tc"]}">{b["tag"]}</span></a>''' for b in BRANDS)
+    movers = ''.join(line_row(p) for p in fast_movers())
     faqs = FAQ[0][1][:2] + FAQ[1][1][:1] + FAQ[2][1][:1]
     faq_html = ''.join(f'<details><summary>{e(q)}</summary><p>{a}</p></details>' for q, a in faqs)
     timeline = [
@@ -781,58 +699,53 @@ def home():
     st = ''.join(f'<li data-draw-step><span class="n">{i+1}</span><div><h3>{t}</h3><p>{d}</p></div></li>' for i, (t, d) in enumerate(steps))
     body = f'''
 <section class="hero">
-  <div class="hero-art" aria-hidden="true"><div class="bp-stage" data-cycle>{"".join(DW.for_group(g["slug"], "bp-hero" + (" is-on" if i == 0 else "")) if g["slug"] != "brakes" else DW.disc("bp-hero is-on", dim=True) for i, g in enumerate(GROUPS))}</div></div>
   <div class="wrap hero-inner">
-    <div class="hero-grid">
+    <div class="hero-main">
       <div class="hero-copy">
         <h1 class="rise">{words("Genuine European car parts for Indian workshops.")}</h1>
-        <p class="lede">Brakes, filters, suspension, engine mounts and seals from Hella, Textar, ATE, MANN-FILTER, Corteco and Zimmermann. Imported direct, stocked in Mumbai and Delhi, quoted on WhatsApp.</p>
+        <p class="lede">Brakes, filters, suspension, engine mounts and seals. Imported direct, stocked in Mumbai and Delhi, quoted on WhatsApp.</p>
         <div class="hero-ctas">
-          <a class="btn magnet" href="catalogue.html"><span>Search <span data-count="{N}">{N}</span> part lines</span></a>
           <a class="btn wa" href="https://wa.me/{WA}" target="_blank" rel="noopener">{I["wa"]} WhatsApp a part list</a>
+          <a class="text-link" href="catalogue.html">Browse {N} part lines</a>
         </div>
-        <div class="bp-caption" role="group" aria-label="Part group drawings">{"".join(f'<button type="button" data-show="{i}"{" aria-pressed=\"true\"" if i == 0 else " aria-pressed=\"false\""}><span>{e(g["name"])}</span><i></i></button>' for i, g in enumerate(GROUPS))}</div>
       </div>
-      <div class="finder" id="finder" aria-labelledby="finder-title">
-        <div class="finder-head"><span class="finder-title" id="finder-title">Find a part</span><span class="finder-live"><i></i>Replies on WhatsApp</span></div>
+      <div class="hero-side">
+        <div class="hero-art" aria-hidden="true"><div class="bp-stage" data-cycle>{"".join(DW.for_group(k, "bp-hero" + (" is-on" if i == 0 else "")) for i, (k, _) in enumerate(STAGE))}</div></div>
+        <div class="stage-nav" role="group" aria-label="Part drawings">{"".join(f'<button type="button" data-show="{i}" aria-label="{e(n)}" title="{e(n)}"{" aria-pressed=\"true\"" if i == 0 else " aria-pressed=\"false\""}><i></i></button>' for i, (_, n) in enumerate(STAGE))}<button type="button" class="stage-pause" data-stage-pause aria-pressed="false" aria-label="Pause moving pictures"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="pz" d="M5 3v10M11 3v10"/><path class="pl" d="M5 3l8 5-8 5z"/></svg></button></div>
+      </div>
+    </div>
+    <div class="finder" id="finder" role="region" aria-label="Find a part">
         <div class="tabs" role="tablist" aria-label="Search method">
           <button role="tab" id="tab-number" aria-controls="pane-number" aria-selected="true" type="button">Part number</button>
           <button role="tab" id="tab-vehicle" aria-controls="pane-vehicle" aria-selected="false" type="button" tabindex="-1">By vehicle</button>
           <button role="tab" id="tab-bulk" aria-controls="pane-bulk" aria-selected="false" type="button" tabindex="-1">Paste a list</button>
-          <span class="tab-ink" aria-hidden="true"></span>
         </div>
         <div class="pane" role="tabpanel" id="pane-number" aria-labelledby="tab-number">
-          <label class="sel"><span>OE or brand part number</span><input id="pn-input" placeholder="e.g. HU 7008 z or 13.0460-2785.2" autocomplete="off" spellcheck="false"></label>
+          <label class="sel"><span class="sr-only">OE or brand part number</span><input id="pn-input" placeholder="OE or brand number, e.g. HU 7008 z" autocomplete="off" spellcheck="false"></label>
           <ul class="pn-suggest" id="pn-suggest" aria-label="Matching parts"></ul>
           <button class="btn block" type="button" id="pn-add">Add to quote list</button>
-          <p class="finder-note">Not in our list? Add it anyway and we'll cross-reference it.</p>
+          <p class="finder-note">Not in our list? Add it anyway and we will cross-reference it.</p>
         </div>
         <div class="pane" role="tabpanel" id="pane-vehicle" aria-labelledby="tab-vehicle" hidden>
           <div class="f-grid">
-            <label class="sel"><span>Make</span><select id="v-make"><option value="">Select make</option></select></label>
-            <label class="sel"><span>Model</span><select id="v-model" disabled><option value="">Select model</option></select></label>
-            <label class="sel"><span>Year</span><select id="v-year" disabled><option value="">Year</option></select></label>
-            <label class="sel"><span>Part group</span><select id="v-group"><option value="">Any part</option><option>Brake pads</option><option>Brake discs</option><option>Oil filter</option><option>Air filter</option><option>Cabin filter</option><option>Fuel filter</option><option>Engine mount</option><option>Control arm / links</option><option>Air suspension</option><option>Oil seals &amp; gaskets</option><option>Sensors</option></select></label>
+            <label class="sel"><span class="sr-only">Make</span><select id="v-make"><option value="">Make</option></select></label>
+            <label class="sel"><span class="sr-only">Model</span><select id="v-model" disabled><option value="">Model</option></select></label>
+            <label class="sel"><span class="sr-only">Year</span><select id="v-year" disabled><option value="">Year</option></select></label>
+            <label class="sel"><span class="sr-only">Part group</span><select id="v-group"><option value="">Any part</option><option>Brake pads</option><option>Brake discs</option><option>Oil filter</option><option>Air filter</option><option>Cabin filter</option><option>Fuel filter</option><option>Engine mount</option><option>Control arm / links</option><option>Air suspension</option><option>Oil seals &amp; gaskets</option><option>Sensors</option></select></label>
           </div>
           <button class="btn block" type="button" id="v-add">Add to quote list</button>
-          <p class="finder-note">Add your VIN in the enquiry form and we'll confirm exact fitment.</p>
+          <p class="finder-note">Add the VIN in the enquiry form and we confirm exact fitment.</p>
         </div>
         <div class="pane" role="tabpanel" id="pane-bulk" aria-labelledby="tab-bulk" hidden>
-          <label class="sel"><span>One part per line, quantity optional</span><textarea id="bulk-input" rows="5" spellcheck="false" placeholder="HU 7008 z x 10&#10;13.0460-2785.2, 4&#10;92082205 2"></textarea></label>
-          <button class="btn block" type="button" id="bulk-add" style="margin-top:14px">Add all to quote list</button>
-          <p class="finder-note">Paste straight from your order sheet or Excel.</p>
+          <label class="sel"><span class="sr-only">One part per line, quantity optional</span><textarea id="bulk-input" rows="3" spellcheck="false" placeholder="HU 7008 z x 10&#10;13.0460-2785.2, 4&#10;92082205 2"></textarea></label>
+          <button class="btn block" type="button" id="bulk-add">Add all to quote list</button>
+          <p class="finder-note">One part per line. Paste straight from Excel.</p>
         </div>
-      </div>
     </div>
   </div>
 </section>
 
-<div class="logo-strip" aria-label="Brands we supply"><div class="wrap">
-  <p class="ls-note">Bought from the maker or its official India channel</p>
-  <div class="ls-row">{''.join(f'<a href="{brand_href(b)}" title="{e(b["name"])}">{bmark(b)}</a>' for b in BRANDS)}</div>
-</div></div>
-
-{ticker()}
+<div class="logo-strip" role="region" aria-label="Brands we supply"><div class="ls-row"><div class="ls-set">{''.join(f'<a href="{brand_href(b)}" title="{e(b["name"])}">{bmark(b)}</a>' for b in BRANDS)}</div></div></div>
 
 <section class="track-sec dark" data-track id="parts" aria-labelledby="track-title">
   <div class="track-sticky">
@@ -855,7 +768,7 @@ def home():
       <h2>A few lines we usually stock.</h2>
       <p class="lede">Add what you need to your quote list and we confirm price and live stock when we reply.</p>
     </div>
-    <div class="lines">{movers}</div>
+    <ul class="ln-list">{movers}</ul>
     <div class="hero-ctas" style="margin-top:28px"><a class="btn dark-btn magnet" href="catalogue.html">Open the full catalogue</a><a class="btn ghost" href="catalogue.html#downloads">{I["download"]} Download the PDF catalogue</a></div>
   </div>
 </section>
@@ -906,6 +819,7 @@ def home():
       <h2>Two cities, stock in both.</h2>
       <p class="lede">Collect from either hub or have parts shipped to your workshop. {f"Open {HOURS}." if HOURS else "Please call before you visit."}</p>
     </div>
+    <div class="route" data-route aria-hidden="true"><i class="route-line"><s></s></i><span class="route-van">{DW.van_small()}</span></div>
     <div class="locs">
       <article class="loc"><div class="loc-img"><img src="assets/img/warehouse.webp" alt="Warehouse racking with boxed stock" loading="lazy" data-depth=".05"></div><div class="loc-body"><span class="role">Head office</span><div class="city">Mumbai</div><address>{"<br>".join(MUMBAI_ADDR)}</address><div class="btns"><a class="btn small ghost" href="{maps_link("MIDC Andheri East Mumbai")}" target="_blank" rel="noopener">{I["pin"]} Directions</a><a class="btn small ghost" href="contact.html">Contact details</a></div></div></article>
       <article class="loc"><div class="loc-img"><img src="assets/img/bins.webp" alt="Stockroom shelves with parts bins" loading="lazy" data-depth=".05"></div><div class="loc-body"><span class="role">Branch</span><div class="city">Delhi</div><address>{"<br>".join(DELHI_ADDR)}</address><div class="btns"><a class="btn small ghost" href="{maps_link(", ".join(DELHI_ADDR))}" target="_blank" rel="noopener">{I["pin"]} Directions</a><a class="btn small ghost" href="contact.html">Contact details</a></div></div></article>
@@ -941,7 +855,7 @@ def catalogue():
     body = page_hero('Parts <span class="gold">catalogue.</span>',
                      f'Search all {N} part lines by part number, brand, vehicle or description. Add what you need to your quote list and we reply with price and stock. No prices are shown online.',
                      [('Catalogue', None)], 'shelves.webp',
-                     facts=[(N, 'Part lines'), (N_STOCK, 'Usually stocked'), (N - N_STOCK, 'Sourced to order'), (len(brands), 'Brands listed')])
+                     facts=[(N, 'Part lines'), (N_STOCK, 'Usually stocked'), (N - N_STOCK, 'Sourced to order'), (len(brands), 'Brands listed')], art='sensors')
     body += f'''
 <section style="padding-top:40px" id="catalogue-app">
   <div class="wrap">
@@ -989,12 +903,12 @@ def group_page(g):
     types = ''.join(f'<li><div><b>{e(t)}</b><span>{c} line{"s" if c != 1 else ""} in our list</span></div></li>' for t, c in g['counts'])
     brand_chips = ''.join(f'<a class="chip" href="{next(brand_href(b) for b in BRANDS if b["name"] == n)}">{e(n)} · {sum(1 for p in g["parts"] if p["brand"] == n)}</a>' for n in g['brands'])
     make_chips = ''.join(f'<a class="chip" href="{mk_slug(m) if m in MAKE_PAGES else "catalogue.html?group=" + quote(g["cat"]) + "&amp;make=" + quote(m)}">{e(m)}</a>' for m in g['makes'])
-    others = ''.join(f'<a class="group-card reveal" href="{o["slug"]}.html" style="min-height:220px"><img src="assets/img/{o["img"]}" alt="" loading="lazy"><div class="gc-body"><span class="num">Group {o["num"]}</span><h3 style="font-size:1.6rem">{e(o["name"])}</h3><div class="gc-meta"><span>{e(" · ".join(o["brands"]))}</span><span><b>{o["n"]}</b> →</span></div></div></a>' for o in GROUPS if o is not g)
+    others = ''.join(f'<a class="group-card reveal" href="{o["slug"]}.html" style="min-height:220px"><img src="assets/img/{o["img"]}" alt="" loading="lazy"><div class="gc-body"><h3 style="font-size:1.6rem">{e(o["name"])}</h3><div class="gc-meta"><span>{e(" · ".join(o["brands"]))}</span><span><b>{o["n"]}</b> →</span></div></div></a>' for o in GROUPS if o is not g)
     stocked = sum(p['stock'] for p in g['parts'])
     body = page_hero(e(g['name']).replace('&amp;', '<span class="gold">&amp;</span>') if '&' in g['name'] else e(g['name']) + '<span class="gold">.</span>',
                      e(g['intro']), [('Catalogue', 'catalogue.html'), (g['name'], None)], g['img'],
                      ctas=f'<a class="btn" href="catalogue.html?group={quote(g["cat"])}">See all {g["n"]} lines →</a><a class="btn wa" href="{wa_url("Hello Spare Autos, I need " + g["name"].lower() + " parts. Part numbers / vehicle:")}" target="_blank" rel="noopener">{I["wa"]} Ask on WhatsApp</a>',
-                     facts=[(g['n'], 'Part lines'), (stocked, 'Usually stocked'), (len(g['brands']), 'Brand' + ('s' if len(g['brands']) != 1 else '')), (len(g['makes']), 'Car makes')], eyebrow=f'Part group {g["num"]}', art=g['slug'])
+                     facts=[(g['n'], 'Part lines'), (stocked, 'Usually stocked'), (len(g['brands']), 'Brand' + ('s' if len(g['brands']) != 1 else '')), (len(g['makes']), 'Car makes')], art=g['slug'])
     body += f'''
 <section>
   <div class="wrap split">
@@ -1041,7 +955,7 @@ def brands():
 <div><p style="font-size:1.05rem;color:var(--text)">{e(b["about"])}</p><p><b>What we buy:</b> {e(b["buy"])}</p><div class="facts">{facts}</div><div class="chips" style="margin-bottom:18px">{groups}</div>{link}</div></article>''')
     legend = ''.join(f'<div><span class="tag {c}">{t}</span><span>{e(d)}</span></div>' for c, t, d in TAGS if any(b['tc'] == c for b in BRANDS))
     body = page_hero('Brands we <span class="gold">carry.</span>', f'{NB} European brands, bought from the manufacturer or its official channel. Here is exactly how we work with each one.',
-                     [('Brands', None)], 'warehouse.webp', facts=[(NB, 'Brands'), (sum(b['tag'] == 'Direct import' for b in BRANDS) + 1, 'Imported direct'), (sum(b['tag'] == 'Authorised distributor' for b in BRANDS), 'Authorised distributorships'), (N, 'Lines listed')])
+                     [('Brands', None)], 'warehouse.webp', facts=[(NB, 'Brands'), (sum(b['tag'] == 'Direct import' for b in BRANDS) + 1, 'Imported direct'), (sum(b['tag'] == 'Authorised distributor' for b in BRANDS), 'Authorised distributorships'), (N, 'Lines listed')], art='seals-gaskets')
     body += f'''
 <section style="padding-top:48px">
   <div class="wrap">
@@ -1132,7 +1046,7 @@ def about():
     cred_html = ''.join(f'<div class="card reveal"><div class="ic">{I[i]}</div><b>{t}</b><p>{d}</p></div>' for i, t, d in creds)
     body = page_hero('About Spare <span class="gold">Autos.</span>',
                      'A specialist importer and distributor of genuine European car parts, built to give Indian workshops the right part, in a genuine box, without the guesswork.',
-                     [('About', None)], 'india-workshop.webp', facts=[('1961', 'Family in the trade since'), ('2025', 'Spare Autos launched'), (NB, 'European brands'), ('2', 'Stocking hubs')])
+                     [('About', None)], 'india-workshop.webp', facts=[('1961', 'Family in the trade since'), ('2025', 'Spare Autos launched'), (NB, 'European brands'), ('2', 'Stocking hubs')], art='suspension-steering')
     body += f'''
 <section>
   <div class="wrap split">
@@ -1193,9 +1107,9 @@ def contact():
 <div class="loc-body"><span class="role">{role}</span><div class="city">{city}</div><address>{"<br>".join(addr)}</address>
 <dl class="kv"><dt>{"Hours" if HOURS else "Visits"}</dt><dd>{HOURS_TEXT}</dd><dt>Phone</dt><dd><a href="tel:{TEL}">{PHONE}</a></dd><dt>WhatsApp</dt><dd><a href="https://wa.me/{WA}" target="_blank" rel="noopener">{PHONE}</a></dd><dt>Email</dt><dd><a href="mailto:{EMAIL}">{EMAIL}</a></dd></dl>
 <div class="btns"><a class="btn small" href="{maps_link(q)}" target="_blank" rel="noopener">{I["pin"]} Get directions</a><a class="btn small ghost" href="tel:{TEL}">{I["phone"]} Call</a></div></div></article>'''
-    body = page_hero('Contact &amp; <span class="gold">locations.</span>', f'Call, WhatsApp or email us, or visit either hub. {f"We are open {HOURS}." if HOURS else "Please call before you visit."}',
+    body = page_hero('Contact &amp; <span class="gold">locations.</span>', f'Call, WhatsApp or email us, or visit either hub. {"We are open Monday to Saturday, 10 am to 7 pm." if HOURS else "Please call before you visit."}',
                      [('Contact', None)], 'dispatch.webp',
-                     ctas=f'<a class="btn wa" href="https://wa.me/{WA}" target="_blank" rel="noopener">{I["wa"]} WhatsApp {PHONE}</a><a class="btn ghost" href="tel:{TEL}">{I["phone"]} Call us</a><button class="btn ghost" type="button" data-callback>Request a call back</button>')
+                     ctas=f'<a class="btn wa" href="https://wa.me/{WA}" target="_blank" rel="noopener">{I["wa"]} WhatsApp {PHONE}</a><a class="btn ghost" href="tel:{TEL}">{I["phone"]} Call us</a><button class="btn ghost" type="button" data-callback>Request a call back</button>', art='van')
     body += f'''
 <section style="padding-top:48px">
   <div class="wrap">
@@ -1203,11 +1117,11 @@ def contact():
       <a class="card reveal" href="tel:{TEL}" style="text-decoration:none"><div class="ic">{I["phone"]}</div><h2 class="h3">Call</h2><p>{PHONE}</p></a>
       <a class="card reveal" href="https://wa.me/{WA}" target="_blank" rel="noopener" style="text-decoration:none"><div class="ic" style="color:var(--wa)">{I["wa"]}</div><h2 class="h3">WhatsApp</h2><p>Fastest for quotes and photos</p></a>
       <a class="card reveal" href="mailto:{EMAIL}" style="text-decoration:none"><div class="ic">{I["mail"]}</div><h2 class="h3">Email</h2><p style="word-break:break-all">{EMAIL}</p></a>
-      <div class="card reveal"><div class="ic">{I["clock"]}</div><h2 class="h3">{"Hours" if HOURS else "Visiting us"}</h2><p>{HOURS + "<br>Closed Sunday" if HOURS else "Call or WhatsApp first, so your parts are ready."}</p></div>
+      <div class="card reveal"><div class="ic">{I["clock"]}</div><h2 class="h3">{"Hours" if HOURS else "Visiting us"}</h2><p>{HOURS + "<br>Closed Sunday<br><span data-open-status></span>" if HOURS else "Call or WhatsApp first, so your parts are ready."}</p></div>
     </div>
     <div class="locs">
-      {loc("West · Head office", "Mumbai", MUMBAI_ADDR, "MIDC Andheri East Mumbai Maharashtra", 14, "warehouse.webp")}
-      {loc("North · Branch", "Delhi", DELHI_ADDR, "Bhalswa Village Delhi 110033", 15, "bins.webp")}
+      {loc("Head office", "Mumbai", MUMBAI_ADDR, "MIDC Andheri East Mumbai Maharashtra", 14, "warehouse.webp")}
+      {loc("Branch", "Delhi", DELHI_ADDR, "Bhalswa Village Delhi 110033", 15, "bins.webp")}
     </div>
   </div>
 </section>
@@ -1238,7 +1152,7 @@ def trade():
     brands = ''.join(f'<label><input type="checkbox" value="{b["name"]}"> {b["name"]}</label>' for b in BRANDS)
     groups = ''.join(f'<label><input type="checkbox" value="{g["name"]}"> {e(g["name"])}</label>' for g in GROUPS)
     body = page_hero('Open a trade <span class="gold">account.</span>', 'For workshops, multi-brand service centres, parts retailers and dealers. Tell us about your business and we will set you up for trade pricing.',
-                     [('Trade account', None)], 'workshop-wide.webp')
+                     [('Trade account', None)], 'workshop-wide.webp', art='filters')
     body += f'''
 <section style="padding-top:48px">
   <div class="wrap">
@@ -1307,7 +1221,7 @@ FAQ = [
 def faq():
     groups = ''.join(f'<div class="faq-group"><h2>{e(t)}</h2><div class="faq-list">' + ''.join(f'<details><summary>{e(q)}</summary><p>{a}</p></details>' for q, a in qs) + '</div></div>' for t, qs in FAQ)
     ld = {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': re.sub('<[^>]+>', '', a)}} for _, qs in FAQ for q, a in qs]}
-    body = page_hero('Frequently asked <span class="gold">questions.</span>', 'Ordering, fitment, delivery and invoices. Still stuck? Message us on WhatsApp.', [('FAQ', None)], 'workshop-lift.webp')
+    body = page_hero('Frequently asked <span class="gold">questions.</span>', 'Ordering, fitment, delivery and invoices. Still stuck? Message us on WhatsApp.', [('FAQ', None)], 'workshop-lift.webp', art='engine-mounts')
     body += f'''<section style="padding-top:56px"><div class="wrap two-col"><div>{groups}</div><div class="contact-aside" style="position:sticky;top:calc(var(--header-h) + 20px)">
 <div class="card"><div class="ic" style="color:var(--wa)">{I["wa"]}</div><h3>Ask us directly</h3><p>Quickest for part questions and quotes.</p><p style="margin-top:14px"><a class="btn wa small" href="https://wa.me/{WA}" target="_blank" rel="noopener">{I["wa"]} WhatsApp us</a></p></div>
 <div class="card"><div class="ic">{I["phone"]}</div><h3>Prefer a call?</h3><p>{HOURS or "Leave your number and we will ring you."}</p><p style="margin-top:14px"><button class="btn small ghost" type="button" data-callback>Request a call back</button></p></div></div></div></section>'''
@@ -1412,7 +1326,7 @@ def privacy():
     write('privacy.html', head('privacy.html', 'Privacy | Spare Autos', 'What the Spare Autos website keeps on your device, what happens when you send an enquiry, and how to ask about your details.', extra_ld=[crumbs_ld([('Privacy', 'privacy.html')])]) + header('') + body + footer() + overlays())
 
 def config_js():
-    cfg = {'root': '', 'whatsapp': WA, 'email': EMAIL, 'v': VER, 'pages': PAGES, 'vehicles': VEHICLES, 'analytics': ANALYTICS}
+    cfg = {'root': '', 'whatsapp': WA, 'email': EMAIL, 'v': VER, 'pages': PAGES, 'hours': OPEN if HOURS else None, 'vehicles': VEHICLES, 'analytics': ANALYTICS}
     open(OUT + '/data/config.js', 'w').write('window.SA_CONFIG=' + json.dumps(cfg, ensure_ascii=False, separators=(',', ':')) + ';\n')
 
 def seo_files():
