@@ -9,7 +9,7 @@ import drawings as DW
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.dirname(HERE)   # the website folder (this script lives in website/_build)
 BASE = 'https://ronitchawla21.github.io/spare-autos-website/'   # change here when a custom domain is set up
-VER = '13'
+VER = '14'
 PHONE = '+91 98101 36444'
 TEL = '+919810136444'
 WA = '919810136444'
@@ -31,6 +31,7 @@ BING_VERIFY = ''
 DELHI_ADDR = ['KH. No. 1193, Front Portion, 1st Floor', 'Village Bhalswa', 'Delhi 110033']
 MUMBAI_ADDR = ['Andheri East (MIDC)', 'Mumbai, Maharashtra']   # add the full street address when available
 TODAY = datetime.date.today().isoformat()
+YEARS = datetime.date.today().year - 1961   # the family's years in the trade, not the age of Spare Autos
 e = html.escape
 
 # ------------------------------------------------------------------ data
@@ -161,7 +162,7 @@ BRANDS = [
          about='Otto Zimmermann, the German brake-disc specialist. We hold a direct trade account with Zimmermann in Germany and order OE, Sport and Formula discs and pads for your enquiry.',
          buy='Brake discs and pads, including coated Sport discs, sourced to order.'),
     dict(name='Trucktec', slug='trucktec', origin='Germany', tag='Direct import', tc='t-direct', logo='',
-         about='TRUCKTEC AUTOMOTIVE, a German parts brand for European cars. We import through TRUCKTEC International in Dubai; our first shipment was dispatched in November 2026.',
+         about='TRUCKTEC AUTOMOTIVE, a German parts brand for European cars. We import through TRUCKTEC International in Dubai.',
          buy='Engine, cooling, steering and chassis parts for VW group, BMW and Mercedes-Benz.'),
     dict(name='Sidem', slug='sidem', origin='Belgium', tag='Direct import', tc='t-direct', logo='',
          about='Belgian steering and suspension specialist. Sidem lines are imported to order.',
@@ -278,7 +279,7 @@ def ld_org():
     return {
         '@context': 'https://schema.org', '@graph': [
             {'@type': 'Organization', '@id': BASE + '#org', 'name': 'Spare Autos', 'url': BASE, 'logo': BASE + 'assets/logo.webp',
-             'email': EMAIL, 'telephone': TEL, 'founder': {'@type': 'Person', 'name': 'Amit Chawla'}, 'foundingDate': '2025',
+             'email': EMAIL, 'telephone': TEL, 'founder': {'@type': 'Person', 'name': 'Amit Chawla'},
              'description': 'Importer and distributor of genuine European car parts for workshops, retailers and dealers in India.'},
             {'@type': 'WebSite', '@id': BASE + '#site', 'url': BASE, 'name': 'Spare Autos', 'inLanguage': 'en-IN', 'publisher': {'@id': BASE + '#org'}},
             {'@type': 'AutoPartsStore', 'name': 'Spare Autos — Mumbai (head office)', 'parentOrganization': {'@id': BASE + '#org'}, 'url': BASE + 'contact.html',
@@ -415,7 +416,7 @@ def footer():
       <div>
         <a class="brand" href="index.html"><img src="assets/logo.webp" alt="" width="44" height="44"><span class="brand-name">Spare Autos<small>OEM &amp; aftermarket parts</small></span></a>
         <p style="margin-top:16px;max-width:38ch">Importer and distributor of genuine European car parts for workshops, retailers and dealers across India.</p>
-        <p class="foot-note">In German car parts since 1961. GST registered, registered importer (IEC) and Udyam MSME.</p>
+        <p class="foot-note">From a family in German car parts since 1961. GST registered, registered importer (IEC) and Udyam MSME.</p>
       </div>
       <div><p class="foot-h">Parts</p><ul>{groups}<li><a href="catalogue.html">Full catalogue</a></li><li><a href="sourcing.html">Hard-to-find parts</a></li></ul></div>
       <div><p class="foot-h">Car makes</p><ul>{"".join(f'<li><a href="{mk_slug(m)}">{e(m)} parts</a></li>' for m in MAKE_PAGES)}</ul></div>
@@ -642,8 +643,8 @@ def exploded_section():
   <div class="xsec-sticky">
     <div class="wrap xsec-grid">
       <div class="xsec-copy">
-        <h2 id="xsec-title">Everything for the brake job, checked to fit together.</h2>
-        <p class="lede">Matched by OE number for the same axle, from one supplier and on one invoice.</p>
+        <h2 id="xsec-title">The full brake job.</h2>
+        <p class="lede">Discs, pads and sensors matched by OE number, on one invoice.</p>
         <ul class="xlist" aria-label="Brake lines in the catalogue">{li}</ul>
         <div class="hero-ctas"><a class="btn dark-btn" href="brakes.html">See all brake parts</a></div>
       </div>
@@ -653,8 +654,8 @@ def exploded_section():
 </section>'''
 
 ARRIVALS = [   # edit or empty this list as shipments land; no quantities, prices or shipment numbers
-    ('Textar', 'Brake pads, brake discs and sensors', 'Second direct shipment from Germany'),
-    ('ATE', 'Brake pads', 'Second direct shipment from Germany'),
+    ('Textar', 'Brake pads, brake discs and sensors', 'Direct from Germany'),
+    ('ATE', 'Brake pads', 'Direct from Germany'),
 ]
 def arrivals():
     if not ARRIVALS: return ''
@@ -683,17 +684,18 @@ def home():
     movers = ''.join(line_row(p) for p in fast_movers())
     faqs = FAQ[0][1][:2] + FAQ[1][1][:1] + FAQ[2][1][:1]
     faq_html = ''.join(f'<details><summary>{e(q)}</summary><p>{a}</p></details>' for q, a in faqs)
+    # The story gives one date, 1961, and it belongs to the family. Do not add a start date for Spare Autos that is earlier than the real one.
     timeline = [
-        ('1961', 'Ajay Motors opens', 'Amit Chawla\'s grandfather starts supplying parts for German cars. The business grows to around 90 dealers across India.'),
-        ('2025', 'Spare Autos launches', 'A new company from the same family. Mumbai head office opens in Andheri East and the first ATE order lands from Germany.'),
-        ('2026', 'Delhi, and direct imports', 'Delhi branch opens. Authorised Hella distributor; direct accounts with Textar, Zimmermann and Trucktec; MANN-FILTER and Corteco added.'),
-        ('Sep–Dec 2026', 'Frankfurt and Shanghai', 'At Automechanika Frankfurt and Shanghai we met the makers behind our next ranges: radiators, oil coolers, sensors.'),
+        ('1961', 'Ajay Motors opens', 'Amit Chawla\'s grandfather starts supplying parts for German cars.'),
+        ('Across India', 'Around 90 dealers', 'The family business grows into a dealer network across the country.'),
+        ('Spare Autos', 'Direct from Europe', 'Amit builds the family\'s import business, with offices in Mumbai and Delhi.'),
+        ('Today', f'{NB} European brands', 'Authorised Hella distributor for Delhi, with direct accounts at Textar, ATE, Zimmermann and Trucktec.'),
     ]
     tl = ''.join(f'<li data-draw-step><span class="when">{w}</span><h3>{t}</h3><p>{d}</p></li>' for w, t, d in timeline)
     steps = [
-        ('Send the part number', 'OE or brand number, a photo of the old part, or make, model and VIN. WhatsApp, email or your quote list.'),
+        ('Send the number', 'OE or brand number, a photo of the old part, or make, model and VIN. WhatsApp, email or your quote list.'),
         ('We check fitment', 'Cross-referenced by OE number and VIN, with an alternative brand where one exists.'),
-        ('You get a quote', 'Price, stock location and lead time, sent on WhatsApp or email.'),
+        ('Get a quote', 'Price, stock location and lead time, sent on WhatsApp or email.'),
         ('We dispatch', 'Packed in the original box and shipped from Mumbai or Delhi with a GST invoice and tracking.'),
     ]
     st = ''.join(f'<li data-draw-step><span class="n">{i+1}</span><div><h3>{t}</h3><p>{d}</p></div></li>' for i, (t, d) in enumerate(steps))
@@ -702,8 +704,8 @@ def home():
   <div class="wrap hero-inner">
     <div class="hero-main">
       <div class="hero-copy">
-        <h1 class="rise">{words("Genuine European car parts for Indian workshops.")}</h1>
-        <p class="lede">Brakes, filters, suspension, engine mounts and seals. Imported direct, stocked in Mumbai and Delhi, quoted on WhatsApp.</p>
+        <h1 class="rise">{words("Genuine European car parts.")}</h1>
+        <p class="lede">For Indian workshops and dealers. Imported direct, stocked in Mumbai and Delhi, quoted on WhatsApp.</p>
         <div class="hero-ctas">
           <a class="btn wa" href="https://wa.me/{WA}" target="_blank" rel="noopener">{I["wa"]} WhatsApp a part list</a>
           <a class="text-link" href="catalogue.html">Browse {N} part lines</a>
@@ -750,8 +752,8 @@ def home():
 <section class="track-sec dark" data-track id="parts" aria-labelledby="track-title">
   <div class="track-sticky">
     <div class="wrap track-head">
-      <h2 id="track-title">Five part groups. One supplier.</h2>
-      <p class="lede">Every line is catalogued by OE and brand number for Mercedes-Benz, BMW, Audi, VW, Skoda, Volvo, Land Rover, Jaguar, Porsche and Mini.</p>
+      <h2 id="track-title">Browse by part.</h2>
+      <p class="lede">Five part groups, listed by OE and brand number for the main European makes.</p>
       <div class="track-meter" aria-hidden="true"><span><b data-track-count>1</b> of {len(GROUPS) + 1}</span><i><s data-track-meter></s></i></div>
     </div>
     <div class="track-view"><div class="track" data-track-inner>{''.join(track_cards)}</div></div>
@@ -765,8 +767,8 @@ def home():
 <section id="fast-movers">
   <div class="wrap">
     <div class="section-head split">
-      <h2>A few lines we usually stock.</h2>
-      <p class="lede">Add what you need to your quote list and we confirm price and live stock when we reply.</p>
+      <h2>Usually in stock.</h2>
+      <p class="lede">Add a part to your quote list. We reply with price and live stock.</p>
     </div>
     <ul class="ln-list">{movers}</ul>
     <div class="hero-ctas" style="margin-top:28px"><a class="btn dark-btn magnet" href="catalogue.html">Open the full catalogue</a><a class="btn ghost" href="catalogue.html#downloads">{I["download"]} Download the PDF catalogue</a></div>
@@ -776,15 +778,14 @@ def home():
 <section class="heritage dark" data-draw aria-labelledby="heritage-title">
   <div class="wrap heritage-grid">
     <div class="odo-stage">
-      <div class="odo" data-odo role="img" aria-label="Odometer showing the year, from 1961 to 2026">
-        <div class="odo-digits">{"".join('<span class="drum"><span>' + "".join(f"<i>{d}</i>" for d in list(range(10)) + [0]) + '</span></span>' for _ in range(4))}</div>
-        <div class="odo-foot"><span>Year</span><span data-odo-label>1961</span></div>
+      <div class="odo" data-odo data-since="1961" role="img" aria-label="{YEARS} years: how long our family has been in German car parts">
+        <div class="odo-digits">{"".join('<span class="drum"><span style="transform:translateY(' + f"{-int(c) * 100 / 11:.3f}" + '%)">' + "".join(f"<i>{d}</i>" for d in list(range(10)) + [0]) + '</span></span>' for c in str(YEARS))}</div>
+        <div class="odo-foot"><span>Family years in the trade</span></div>
       </div>
-      <p class="odo-cap">Same family, same trade. The year rolls forward as you read the timeline.</p>
     </div>
     <div>
-      <h2 id="heritage-title">Three generations in German car parts.</h2>
-      <p class="lede">Spare Autos is new. The family behind it has been in this trade for over sixty years.</p>
+      <h2 id="heritage-title">Family trade since 1961.</h2>
+      <p class="lede">Three generations of one family, supplying parts for German cars.</p>
       <ol class="tl" data-draw-line>{tl}</ol>
       <p><a class="arrow-link" href="about.html">Read our story</a></p>
     </div>
@@ -794,8 +795,8 @@ def home():
 <section class="white" id="brands">
   <div class="wrap">
     <div class="section-head split">
-      <h2>Names your customers already trust.</h2>
-      <p class="lede">Genuine boxes, traceable batches and warranty support you can stand behind. Here is how we buy from each brand.</p>
+      <h2>Brands you trust.</h2>
+      <p class="lede">Genuine boxes and traceable batches. Each tile shows how we buy.</p>
     </div>
     <div class="brand-wall">{brand_tiles}</div>
     <p style="margin-top:22px"><a class="arrow-link" href="brands.html">What each relationship means</a></p>
@@ -805,8 +806,8 @@ def home():
 <section class="journey" data-draw aria-labelledby="journey-title">
   <div class="wrap journey-grid">
     <div class="journey-copy">
-      <h2 id="journey-title">From part number to your counter.</h2>
-      <p class="lede">Rare parts take longer to import, and we tell you the expected date before you commit.</p>
+      <h2 id="journey-title">How ordering works.</h2>
+      <p class="lede">Four steps. For rare parts, you get the expected date before you commit.</p>
       <div class="hero-ctas"><a class="btn wa" href="{wa_url("Hello Spare Autos, please quote these parts:")}" target="_blank" rel="noopener">{I["wa"]} Start on WhatsApp</a><a class="btn ghost" href="sourcing.html">Hard-to-find parts</a></div>
     </div>
     <ol class="steps-line" data-draw-line>{st}</ol>
@@ -816,7 +817,7 @@ def home():
 <section class="paper-2">
   <div class="wrap">
     <div class="section-head split">
-      <h2>Two cities, stock in both.</h2>
+      <h2>Mumbai and Delhi.</h2>
       <p class="lede">Collect from either hub or have parts shipped to your workshop. {f"Open {HOURS}." if HOURS else "Please call before you visit."}</p>
     </div>
     <div class="route" data-route aria-hidden="true"><i class="route-line"><s></s></i><span class="route-van">{DW.van_small()}</span></div>
@@ -830,7 +831,7 @@ def home():
 <section>
   <div class="wrap cta-pair">
     {cta_band('Open a trade account.', 'For workshops, retailers and dealers: trade pricing, faster quotes with your details on file, and first word on new stock.', 'workshop-wide.webp', '<a class="btn magnet" href="trade-account.html">Apply in two minutes</a>')}
-    {cta_band('Get the 2026–27 catalogue.', f'All {N} lines by part group and brand, with fitment. Keep it on your phone or print it for the counter.', 'tablet.webp', f'<a class="btn" href="downloads/SpareAutos-Parts-Catalogue-2026-27.pdf" download>{I["download"]} Download PDF</a>', '<a class="btn ghost" href="catalogue.html#downloads">All downloads</a>')}
+    {cta_band('Get the catalogue.', f'All {N} lines by part group and brand, with fitment. Keep it on your phone or print it for the counter.', 'tablet.webp', f'<a class="btn" href="downloads/SpareAutos-Parts-Catalogue-2026-27.pdf" download>{I["download"]} Download PDF</a>', '<a class="btn ghost" href="catalogue.html#downloads">All downloads</a>')}
   </div>
 </section>
 
@@ -878,7 +879,7 @@ def catalogue():
         <div class="active-chips" id="active-chips" style="margin-bottom:14px"></div>
         <noscript><style>#parts-body tr[hidden]{{display:table-row}}</style></noscript>
         {table(rows)}
-        <div class="cat-empty" id="cat-empty" hidden><h3>No match for “<span id="cat-empty-q">this part</span>” in our list</h3><p style="color:var(--muted)">Our catalogue is only part of what we can supply. Add the number to your quote list and we'll check our brands and suppliers.</p><div class="hero-ctas" style="justify-content:center"><button class="btn" type="button" id="cat-empty-add">Add it to my quote list</button><a class="btn ghost" href="sourcing.html">How sourcing works</a></div></div>
+        <div class="cat-empty" id="cat-empty" hidden><h3>No match for “<span id="cat-empty-q">this part</span>”</h3><p style="color:var(--muted)">Our catalogue is only part of what we can supply. Add the number to your quote list and we'll check our brands and suppliers.</p><div class="hero-ctas" style="justify-content:center"><button class="btn" type="button" id="cat-empty-add">Add it to my quote list</button><a class="btn ghost" href="sourcing.html">How sourcing works</a></div></div>
         <nav class="pager" id="pager" aria-label="Pages"></nav>
       </div>
     </div>
@@ -886,7 +887,7 @@ def catalogue():
 </section>
 <section class="white" id="downloads" style="border-top:1px solid var(--line)">
   <div class="wrap">
-    <div class="section-head split"><div><span class="eyebrow">Downloads</span><h2>Take the catalogue<br><span class="gold">with you.</span></h2></div><p class="lede">Keep the PDF on your phone, print it for the counter, or paste numbers straight from the Excel list. None of these files show prices.</p></div>
+    <div class="section-head split"><div><span class="eyebrow">Downloads</span><h2>Download <span class="gold">it.</span></h2></div><p class="lede">A PDF for your phone or counter, and an Excel list to copy numbers from. No prices shown.</p></div>
     {download_cards()}
   </div>
 </section>
@@ -914,7 +915,7 @@ def group_page(g):
   <div class="wrap split">
     <div>
       <span class="eyebrow">What we supply</span>
-      <h2 class="reveal">{e(g["name"])}<br><span class="gold">in our list.</span></h2>
+      <h2 class="reveal">Our <span class="gold">range.</span></h2>
       <ul class="ticks">{types}</ul>
       {f'<p style="color:var(--muted)">{e(g["note"])}</p>' if g['note'] else ''}
       <h3 style="margin:26px 0 12px;font-size:1rem">Brands</h3><div class="chips">{brand_chips}</div>
@@ -932,11 +933,11 @@ def group_page(g):
 </section>
 <section>
   <div class="wrap">
-    <div class="section-head"><span class="eyebrow">Other part groups</span><h2>One supplier for<br><span class="gold">the whole job.</span></h2></div>
+    <div class="section-head"><span class="eyebrow">Other part groups</span><h2>More part <span class="gold">groups.</span></h2></div>
     <div class="grid g-4">{others}</div>
   </div>
 </section>
-<section class="dark" style="padding:0"><div class="wrap" style="padding-top:56px;padding-bottom:56px">{cta_band("Need a part that isn't <span class='gold'>listed?</span>", "Send the number or a photo of the old part. We check our brands, cross-reference OE numbers and ask our suppliers in Europe.", "workshop-lift.webp", f'<a class="btn" href="sourcing.html">Hard-to-find parts →</a>', f'<a class="btn ghost" href="contact.html#enquiry">Send an enquiry</a>')}</div></section>
+<section class="dark" style="padding:0"><div class="wrap" style="padding-top:56px;padding-bottom:56px">{cta_band("Part not <span class='gold'>listed?</span>", "Send the number or a photo of the old part. We check our brands, cross-reference OE numbers and ask our suppliers in Europe.", "workshop-lift.webp", f'<a class="btn" href="sourcing.html">Hard-to-find parts →</a>', f'<a class="btn ghost" href="contact.html#enquiry">Send an enquiry</a>')}</div></section>
 '''
     desc = f'{g["name"]} for European cars: {g["n"]} lines from {", ".join(g["brands"])} for {", ".join(g["makes"][:6])} and more. Genuine parts, stock in Mumbai and Delhi, quotes on WhatsApp.'
     write(g['slug'] + '.html', head(g['slug'] + '.html', f'{g["name"]} for European Cars: {", ".join(g["brands"][:3])} | Spare Autos', desc, img=g['img'],
@@ -959,7 +960,7 @@ def brands():
     body += f'''
 <section style="padding-top:48px">
   <div class="wrap">
-    <div class="card" style="margin-bottom:40px"><h2 class="h3">What the labels mean</h2><div class="legend">{legend}</div></div>
+    <div class="card" style="margin-bottom:40px"><h2 class="h3">Label guide</h2><div class="legend">{legend}</div></div>
     {''.join(rows)}
     <div class="card" style="margin-top:40px;display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between"><div><h3>Need another brand?</h3><p>Send the part number. We can often source other European brands through our suppliers.</p></div><a class="btn" href="sourcing.html">Hard-to-find parts →</a></div>
   </div>
@@ -979,11 +980,11 @@ def sourcing():
     body += f'''
 <section>
   <div class="wrap">
-    <div class="section-head center"><span class="eyebrow">How sourcing works</span><h2>From a photo to<br>a part <span class="gold">in your hand.</span></h2></div>
+    <div class="section-head center"><span class="eyebrow">How sourcing works</span><h2>How sourcing <span class="gold">works.</span></h2></div>
     <div class="steps four">
-      <div class="step reveal"><span class="n">1</span><h3>Send what you have</h3><p>A part number, a photo of the old part or its label, or the vehicle's VIN.</p></div>
+      <div class="step reveal"><span class="n">1</span><h3>Send details</h3><p>A part number, a photo of the old part or its label, or the vehicle's VIN.</p></div>
       <div class="step reveal"><span class="n">2</span><h3>We identify it</h3><p>We cross-reference OE and brand numbers using TecDoc catalogue data, and find alternatives.</p></div>
-      <div class="step reveal"><span class="n">3</span><h3>Quote with lead time</h3><p>You get the price, the brand and the expected date before you commit.</p></div>
+      <div class="step reveal"><span class="n">3</span><h3>Get a quote</h3><p>You get the price, the brand and the expected date before you commit.</p></div>
       <div class="step reveal"><span class="n">4</span><h3>Import and dispatch</h3><p>We bring it in under our own importer registration and ship it with a GST invoice.</p></div>
     </div>
   </div>
@@ -992,7 +993,7 @@ def sourcing():
   <div class="wrap split">
     <div>
       <span class="eyebrow">What we can find</span>
-      <h2 class="reveal">The parts other<br>suppliers <span class="gold">give up on.</span></h2>
+      <h2 class="reveal">Rare parts, <span class="gold">found.</span></h2>
       <ul class="ticks">
         <li><div><b>Discontinued and superseded numbers</b><span>We trace the current replacement from the old OE number.</span></div></li>
         <li><div><b>Older and lower-volume models</b><span>Parts for European cars that are rare on Indian roads.</span></div></li>
@@ -1007,7 +1008,7 @@ def sourcing():
   <div class="wrap two-col">
     <div>
       <span class="eyebrow">Request a part</span>
-      <h2>Tell us what<br>you're <span class="gold">looking for.</span></h2>
+      <h2>Describe <span class="gold">the part.</span></h2>
       <p class="lede" style="margin:16px 0 26px">The more you send, the faster we can confirm it. For photos, WhatsApp is quickest.</p>
       <form class="form-card" data-form data-subject="Hard-to-find part request" data-intro="Hello Spare Autos, please help me source this part:" novalidate>
         <div class="form-grid">
@@ -1025,7 +1026,7 @@ def sourcing():
       </form>
     </div>
     <div class="contact-aside">
-      <div class="card"><div class="ic">{I["camera"]}</div><h3>Send photos on WhatsApp</h3><p>Photograph the part, any label or stamped number, and the car's VIN plate.</p><p style="margin-top:14px"><a class="btn wa small" href="https://wa.me/{WA}" target="_blank" rel="noopener">{I["wa"]} {PHONE}</a></p></div>
+      <div class="card"><div class="ic">{I["camera"]}</div><h3>WhatsApp photos</h3><p>Photograph the part, any label or stamped number, and the car's VIN plate.</p><p style="margin-top:14px"><a class="btn wa small" href="https://wa.me/{WA}" target="_blank" rel="noopener">{I["wa"]} {PHONE}</a></p></div>
       <div class="card"><div class="ic">{I["globe"]}</div><h3>Direct from Europe</h3><p>We are a registered importer with direct lines to ATE, Textar and Sidem, and we visit international trade fairs to meet manufacturers.</p></div>
       <div class="card"><div class="ic">{I["receipt"]}</div><h3>No surprises</h3><p>Price, brand and expected date are confirmed before you pay. Every order ships with a GST invoice.</p></div>
     </div>
@@ -1045,25 +1046,24 @@ def about():
              ('box', 'Udyam MSME', 'Registered micro and small enterprise, with EPR registration for packaging.')]
     cred_html = ''.join(f'<div class="card reveal"><div class="ic">{I[i]}</div><b>{t}</b><p>{d}</p></div>' for i, t, d in creds)
     body = page_hero('About Spare <span class="gold">Autos.</span>',
-                     'A specialist importer and distributor of genuine European car parts, built to give Indian workshops the right part, in a genuine box, without the guesswork.',
-                     [('About', None)], 'india-workshop.webp', facts=[('1961', 'Family in the trade since'), ('2025', 'Spare Autos launched'), (NB, 'European brands'), ('2', 'Stocking hubs')], art='suspension-steering')
+                     'We import and distribute genuine European car parts for Indian workshops and dealers.',
+                     [('About', None)], 'india-workshop.webp', facts=[('1961', 'Family in the trade since'), (NB, 'European brands'), (N, 'Part lines listed'), ('2', 'Stocking hubs')], art='suspension-steering')
     body += f'''
 <section>
   <div class="wrap split">
     <div>
       <span class="eyebrow">Our story</span>
-      <h2 class="reveal">Three generations<br>in <span class="gold">German car parts.</span></h2>
-      <p class="lede" style="margin-top:18px">Our family has supplied parts for German cars since 1961, when Amit Chawla's grandfather founded Ajay Motors. Over the decades it grew into a family business with a network of around 90 dealers across India.</p>
-      <p>Amit launched Spare Autos in late 2025 to carry that experience forward with a sharper focus: genuine European brands, imported directly, for the workshops and dealers who service European cars today.</p>
-      <p>We import directly from Europe under our own importer registration and work as an authorised distributor for leading brands in India. Stock is held in two hubs, Mumbai and Delhi, so parts reach workshops across the country quickly.</p>
-      <p>We sell to the trade: garages, workshops, retailers and dealers. Every enquiry is matched by OE and brand part number, and checked against the vehicle before anything ships.</p>
+      <h2 class="reveal">Family trade <span class="gold">since 1961.</span></h2>
+      <p class="lede" style="margin-top:18px">It began with Ajay Motors. Amit Chawla's grandfather opened it in 1961 to supply parts for German cars, and it grew to around 90 dealers across India.</p>
+      <p>Spare Autos is the family's import business, built and run by Amit. It does one thing: bring genuine European brands straight to the workshops and dealers who service European cars.</p>
+      <p>We import under our own importer code (IEC) and hold stock in Mumbai and Delhi. Every enquiry is matched by OE and brand number, then checked against the vehicle before anything ships.</p>
     </div>
     <div class="split-media reveal" style="aspect-ratio:4/4.6"><img src="assets/img/workshop-wide.webp" alt="Car on a lift in a service workshop" loading="lazy"></div>
   </div>
 </section>
 <section class="white" style="border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
   <div class="wrap">
-    <div class="section-head split"><div><span class="eyebrow">Credentials</span><h2>Registered,<br><span class="gold">authorised, traceable.</span></h2></div><p class="lede">Registration numbers are printed on every invoice and shared on request when you open a trade account.</p></div>
+    <div class="section-head split"><div><span class="eyebrow">Credentials</span><h2>Fully <span class="gold">registered.</span></h2></div><p class="lede">Registration numbers are printed on every invoice and shared on request when you open a trade account.</p></div>
     <div class="cred">{cred_html}</div>
   </div>
 </section>
@@ -1073,17 +1073,15 @@ def about():
       <span class="eyebrow">Milestones</span>
       <h2 style="margin-bottom:32px">How we've <span class="gold">grown.</span></h2>
       <ol class="timeline">
-        <li><span class="when">1961</span><h3>A family business begins</h3><p>Ajay Motors is founded to supply parts for German cars, and grows to around 90 dealers across India.</p></li>
-        <li><span class="when">2025</span><h3>Spare Autos launched</h3><p>Mumbai head office opens in Andheri East (MIDC) and our first ATE order is imported from Germany.</p></li>
-        <li><span class="when">Early 2026</span><h3>Delhi branch and new brands</h3><p>Delhi branch opens in North Delhi. We become an authorised Hella distributor and add Corteco and Sidem.</p></li>
-        <li><span class="when">Mid 2026</span><h3>Textar and MANN-FILTER</h3><p>First Textar order imported directly, and MANN-FILTER added to our filter range.</p></li>
-        <li><span class="when">Sep 2026</span><h3>Automechanika Frankfurt &amp; our first catalogue</h3><p>Meetings with European and Asian manufacturers at the world's leading aftermarket fair, and our 2026–27 catalogue with {N} lines.</p></li>
-        <li><span class="when">Oct–Nov 2026</span><h3>Zimmermann and Trucktec</h3><p>Direct accounts opened with Otto Zimmermann and Trucktec, and second direct shipments placed with ATE and Textar.</p></li>
-        <li><span class="when">Dec 2026</span><h3>Automechanika Shanghai</h3><p>Asia's largest auto-parts fair: we met manufacturers of radiators, oil coolers, sensors and rubber-metal parts to widen our range.</p></li>
+        <li><span class="when">1961</span><h3>Ajay Motors opens</h3><p>Amit Chawla's grandfather starts supplying parts for German cars.</p></li>
+        <li><span class="when">Across India</span><h3>Around 90 dealers</h3><p>The family business grows into a dealer network across the country.</p></li>
+        <li><span class="when">Spare Autos</span><h3>The import business</h3><p>Amit sets up Spare Autos to bring European brands in directly, with a head office in Andheri East, Mumbai, and a branch in Delhi.</p></li>
+        <li><span class="when">Direct accounts</span><h3>Closer to the makers</h3><p>Authorised Hella distributor for Delhi. Direct accounts with Textar, ATE, Zimmermann and Trucktec. MANN-FILTER and Corteco bought through their Indian companies.</p></li>
+        <li><span class="when">Today</span><h3>{N} lines, {NB} brands</h3><p>One catalogue for workshops, retailers and dealers, and new makers met at Automechanika Frankfurt and Shanghai.</p></li>
       </ol>
     </div>
     <div class="contact-aside">
-      <div class="card"><div class="ic">{I["globe"]}</div><h3>Trade fairs in 2026</h3><p><b>Automechanika Frankfurt</b>, September, and <b>Automechanika Shanghai</b>, 2–5 December. We go to meet manufacturers, compare quality and bring better prices home.</p></div>
+      <div class="card"><div class="ic">{I["globe"]}</div><h3>Trade fairs</h3><p>We visit <b>Automechanika Frankfurt</b> and <b>Automechanika Shanghai</b> to meet manufacturers and compare quality in person.</p></div>
       <div class="card"><div class="ic">{I["shield"]}</div><h3>Insured imports</h3><p>We take marine insurance on our import shipments, and a customs agent clears them for us at the port.</p></div>
       <div class="card"><div class="ic">{I["users"]}</div><h3>Who we supply</h3><p>Independent workshops, multi-brand service centres, parts retailers and dealers servicing European cars.</p></div>
       <div class="card"><div class="ic">{I["target"]}</div><h3>How we work</h3><p>Genuine parts only, fitment checked before dispatch, honest lead times, and a GST invoice on every order. We also train with our brands, such as Zimmermann's seminar on avoiding repair comebacks.</p></div>
@@ -1091,12 +1089,12 @@ def about():
   </div>
 </section>
 <section class="dark">
-  <div class="wrap"><blockquote style="margin:0"><p class="quote-block">The right part, in a genuine box, <span class="gold">on the next truck out.</span></p><cite>Spare Autos · Mumbai &amp; Delhi</cite></blockquote>
+  <div class="wrap"><blockquote style="margin:0"><p class="quote-block">The right part, <span class="gold">in a genuine box.</span></p><cite>Spare Autos · Mumbai &amp; Delhi</cite></blockquote>
   <div class="hero-ctas" style="margin-top:32px"><a class="btn" href="trade-account.html">Open a trade account →</a><a class="btn ghost" href="contact.html">Contact us</a></div></div>
 </section>
 '''
     write('about.html', head('about.html', 'About Spare Autos: European Car Parts Importer in Mumbai & Delhi',
-                             'Spare Autos, launched in 2025 by Amit Chawla from a family in German car parts since 1961, imports genuine European car parts. Authorised Hella distributor; direct importer of Textar and ATE.',
+                             'Spare Autos imports genuine European car parts. It is run by Amit Chawla, whose family has supplied parts for German cars since 1961. Authorised Hella distributor; direct importer of Textar and ATE.',
                              img='india-workshop.webp', extra_ld=[crumbs_ld([('About', 'about.html')])])
           + header('about.html') + body + footer() + overlays())
 
@@ -1129,7 +1127,7 @@ def contact():
   <div class="wrap two-col">
     <div>
       <span class="eyebrow">Request a quote</span>
-      <h2>Send us your<br><span class="gold">part list.</span></h2>
+      <h2>Send your <span class="gold">list.</span></h2>
       <p class="lede" style="margin:16px 0 26px">Items in your quote list are filled in for you. We reply with price, brand options and availability.</p>
       {enquiry_form()}
     </div>
@@ -1160,7 +1158,7 @@ def trade():
       <div class="card reveal"><div class="ic">{I["receipt"]}</div><h2 class="h3">Trade pricing</h2><p>Pricing for registered businesses, with GST invoices for input credit.</p></div>
       <div class="card reveal"><div class="ic">{I["chat"]}</div><h2 class="h3">Faster quotes</h2><p>Your details and vehicles on file, so a WhatsApp list is all we need.</p></div>
       <div class="card reveal"><div class="ic">{I["box"]}</div><h2 class="h3">Repeat orders</h2><p>Regular lists for your fast movers, consolidated and dispatched together.</p></div>
-      <div class="card reveal"><div class="ic">{I["globe"]}</div><h2 class="h3">First word on stock</h2><p>New brands, container arrivals and special prices, sent to you first.</p></div>
+      <div class="card reveal"><div class="ic">{I["globe"]}</div><h2 class="h3">Stock alerts</h2><p>New brands, container arrivals and special prices, sent to you first.</p></div>
     </div>
     <div class="two-col">
       <form class="form-card" data-form data-subject="Trade account application" data-intro="Hello Spare Autos, I would like to open a trade account." novalidate>
@@ -1221,7 +1219,7 @@ FAQ = [
 def faq():
     groups = ''.join(f'<div class="faq-group"><h2>{e(t)}</h2><div class="faq-list">' + ''.join(f'<details><summary>{e(q)}</summary><p>{a}</p></details>' for q, a in qs) + '</div></div>' for t, qs in FAQ)
     ld = {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': re.sub('<[^>]+>', '', a)}} for _, qs in FAQ for q, a in qs]}
-    body = page_hero('Frequently asked <span class="gold">questions.</span>', 'Ordering, fitment, delivery and invoices. Still stuck? Message us on WhatsApp.', [('FAQ', None)], 'workshop-lift.webp', art='engine-mounts')
+    body = page_hero('Common <span class="gold">questions.</span>', 'Ordering, fitment, delivery and invoices. Still stuck? Message us on WhatsApp.', [('FAQ', None)], 'workshop-lift.webp', art='engine-mounts')
     body += f'''<section style="padding-top:56px"><div class="wrap two-col"><div>{groups}</div><div class="contact-aside" style="position:sticky;top:calc(var(--header-h) + 20px)">
 <div class="card"><div class="ic" style="color:var(--wa)">{I["wa"]}</div><h3>Ask us directly</h3><p>Quickest for part questions and quotes.</p><p style="margin-top:14px"><a class="btn wa small" href="https://wa.me/{WA}" target="_blank" rel="noopener">{I["wa"]} WhatsApp us</a></p></div>
 <div class="card"><div class="ic">{I["phone"]}</div><h3>Prefer a call?</h3><p>{HOURS or "Leave your number and we will ring you."}</p><p style="margin-top:14px"><button class="btn small ghost" type="button" data-callback>Request a call back</button></p></div></div></div></section>'''
@@ -1283,9 +1281,9 @@ def brand_page(b):
     body = page_hero(f'{e(b["name"])} <span class="gold">parts.</span>', e(b['about']), [('Brands', 'brands.html'), (b['name'], None)], top['img'],
                      ctas=f'<a class="btn" href="{cat_url(brand=b["name"])}">Search {b["n"]} {e(b["name"])} lines</a><a class="btn wa" href="{wa_url("Hello Spare Autos, please quote these " + b["name"] + " parts:")}" target="_blank" rel="noopener">{I["wa"]} Ask for a quote</a>',
                      facts=[(b['n'], 'Part lines'), (sum(p['stock'] for p in ps), 'Usually stocked'), (len(b['makes']), 'Car makes'), (b['origin'], 'Brand origin')], art=top['slug'])
-    body += f'''<section><div class="wrap{" two-col" if len(b["groups"]) < 3 else ""}"><div style="max-width:760px"><h2>How we supply {e(b["name"])}</h2><p class="lede" style="margin-top:14px"><b>{b["tag"]}.</b> {e(next(d for c, t, d in TAGS if c == b["tc"]))}</p><p><b>What we buy:</b> {e(b["buy"])}</p><p>Every line below is listed by brand number, with the OE number where we have it. Send the VIN if you are not sure, and we check fitment before we quote.</p></div><div{"" if len(b["groups"]) < 3 else ' class="mx-wide"'}>{mx}</div></div></section>
+    body += f'''<section><div class="wrap{" two-col" if len(b["groups"]) < 3 else ""}"><div style="max-width:760px"><h2>Buying {e(b["name"])}</h2><p class="lede" style="margin-top:14px"><b>{b["tag"]}.</b> {e(next(d for c, t, d in TAGS if c == b["tc"]))}</p><p><b>What we buy:</b> {e(b["buy"])}</p><p>Every line below is listed by brand number, with the OE number where we have it. Send the VIN if you are not sure, and we check fitment before we quote.</p></div><div{"" if len(b["groups"]) < 3 else ' class="mx-wide"'}>{mx}</div></div></section>
 <section class="white" style="border-top:1px solid var(--line);border-bottom:1px solid var(--line)"><div class="wrap">{group_blocks(ps, b["name"], dict(brand=b["name"]))}</div></section>
-<section><div class="wrap"><h2 class="h-sm">Other brands we carry</h2><div class="chips" style="margin-top:14px">{others}</div></div></section>'''
+<section><div class="wrap"><h2 class="h-sm">Other brands</h2><div class="chips" style="margin-top:14px">{others}</div></div></section>'''
     write(page, head(page, title, desc, img=top['img'], extra_ld=[crumbs_ld([('Brands', 'brands.html'), (b['name'], page)]), item_ld(f"{b['name']} parts", page, desc, ps)]) + header('brands.html') + body + footer() + overlays())
 
 def make_page(m):
@@ -1303,9 +1301,9 @@ def make_page(m):
     body = page_hero(f'{e(m)} <span class="gold">parts.</span>', f'{n} part lines for {e(m)} cars from {e(", ".join(bs[:-1]) + (" and " if len(bs) > 1 else "") + bs[-1])}, listed by part number with fitment. Not sure which one fits? Send the VIN.', [('Catalogue', 'catalogue.html'), (m, None)], top['img'],
                      ctas=f'<a class="btn" href="{cat_url(make=m)}">Search {n} {e(m)} lines</a><a class="btn wa" href="{wa_url("Hello Spare Autos, I need parts for a " + m + ". Model / year / VIN:")}" target="_blank" rel="noopener">{I["wa"]} Send a VIN</a>',
                      facts=[(n, 'Part lines'), (sum(p['stock'] for p in ps), 'Usually stocked'), (len(bs), 'Brand' + ('s' if len(bs) != 1 else '')), (len(gs), 'Part groups')], art=top['slug'])
-    body += f'''<section><div class="wrap"><div style="max-width:760px"><h2>What we list for {e(m)}</h2><p class="lede" style="margin-top:14px">Pick a number in the table to open those lines in the catalogue. If your part is not listed, we can usually source it: <a href="sourcing.html">see how</a>.</p>{mod}</div><div class="mx-wide">{mx}</div></div></section>
+    body += f'''<section><div class="wrap"><div style="max-width:760px"><h2>Our {e(m)} range</h2><p class="lede" style="margin-top:14px">Pick a number in the table to open those lines in the catalogue. If your part is not listed, we can usually source it: <a href="sourcing.html">see how</a>.</p>{mod}</div><div class="mx-wide">{mx}</div></div></section>
 <section class="white" style="border-top:1px solid var(--line);border-bottom:1px solid var(--line)"><div class="wrap">{group_blocks(ps, m, dict(make=m))}</div></section>
-<section><div class="wrap"><h2 class="h-sm">Parts for other makes</h2><div class="chips" style="margin-top:14px">{others}</div></div></section>'''
+<section><div class="wrap"><h2 class="h-sm">Other makes</h2><div class="chips" style="margin-top:14px">{others}</div></div></section>'''
     write(page, head(page, title, desc, img=top['img'], extra_ld=[crumbs_ld([('Catalogue', 'catalogue.html'), (f'{m} parts', page)]), item_ld(f'{m} parts', page, desc, ps)]) + header('catalogue.html') + body + footer() + overlays())
 
 # ------------------------------------------------------------------ PRIVACY
@@ -1316,8 +1314,8 @@ def privacy():
         an = 'We use GoatCounter to count page views and clicks. It sets no cookies and does not identify you.'
     else:
         an = 'This website does not use analytics or advertising cookies.'
-    qs = [('What you send us', 'The forms do not send anything to this website. They open WhatsApp or your email app with the message filled in, and nothing reaches us until you press send there. We then use your name, phone number, vehicle and part details to quote, supply and invoice your order.'),
-          ('What stays on your device', 'Your quote list and the vehicle you picked are saved in your own browser so they are still there when you come back. Clear the list, or clear your browser data, to remove them.'),
+    qs = [('What you send', 'The forms do not send anything to this website. They open WhatsApp or your email app with the message filled in, and nothing reaches us until you press send there. We then use your name, phone number, vehicle and part details to quote, supply and invoice your order.'),
+          ('On your device', 'Your quote list and the vehicle you picked are saved in your own browser so they are still there when you come back. Clear the list, or clear your browser data, to remove them.'),
           ('Visit counting', an + ('</p><p><button class="btn small ghost" type="button" data-consent-reset>Change my choice</button>' if ANALYTICS['provider'] == 'ga4' else '')),
           ('Other companies involved', 'The site is hosted on GitHub Pages, which keeps technical logs such as IP addresses. Google Maps loads only if you press “Show map”. WhatsApp and your email provider handle the messages you send through them.'),
           ('Your choices', f'To see, correct or delete the details you have sent us, email <a href="mailto:{EMAIL}?subject=Privacy%20request">{EMAIL}</a> or call <a href="tel:{TEL}">{PHONE}</a>. We may need to keep invoices and tax records for as long as the law requires.')]

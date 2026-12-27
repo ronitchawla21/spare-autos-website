@@ -4,7 +4,7 @@ import asyncio, os, re, sys, html
 from playwright.async_api import async_playwright
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.dirname(HERE)
 sys.path.insert(0, HERE); import drawings as DW
-PAGES = {'index': ('Genuine European car parts for Indian workshops', 'brakes'), 'catalogue': ('Parts catalogue: search by number, brand or car', 'sensors'),
+PAGES = {'index': ('Genuine European car parts', 'brakes'), 'catalogue': ('Parts catalogue: search by number, brand or car', 'sensors'),
  'brakes': ('Brake pads, discs and sensors', 'brakes'), 'filters': ('Oil, air, cabin and fuel filters', 'filters'), 'suspension-steering': ('Control arms, links and bushings', 'suspension-steering'),
  'engine-mounts': ('Engine and gearbox mounts', 'engine-mounts'), 'seals-gaskets': ('Oil seals and gaskets', 'seals-gaskets'), 'trade-account': ('Open a trade account', 'filters')}
 for f in sorted(os.listdir(OUT)):

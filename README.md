@@ -1,4 +1,4 @@
-# Spare Autos website (v3.3, December 2026)
+# Spare Autos website (v3.4, December 2026)
 
 A static site: 32 pages, no server, no database, no prices online. Live at https://ronitchawla21.github.io/spare-autos-website/
 
@@ -59,3 +59,4 @@ Only publish what Papa has confirmed or what the supplier papers show. Removed i
 - v3.1: five animated part drawings, exploded brake corner, part-number ticker.
 - v3: technical-drawing hero, scroll-driven part groups, odometer timeline.
 - v2.1: brand logos and facts from the mailbox. v2: 14-page site with catalogue and part finder.
+- v3.4: headings cut to four words or fewer; story rewritten around the family trade (1961) with no launch date; year counter now shows the family's years in the trade. Never state a start date for Spare Autos that is earlier than the real one.

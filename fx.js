@@ -246,24 +246,14 @@
     });
   }
 
-  /* Odometer: the year rolls with the timeline, digits carry like a real drum counter. */
+  /* Counter: the family's years in the trade, counted up from 0 as the section scrolls in. */
   function initOdometer() {
     var odo = document.querySelector('[data-odo]');
     if (!odo) return;
-    var sec = odo.closest('[data-draw]') || odo;
-    var drums = odo.querySelectorAll('.drum > span'), label = odo.querySelector('[data-odo-label]');
-    var stops = [[0, 1961], [0.18, 1961], [0.5, 2025], [0.72, 2026], [1, 2026]];
-    var cur = reduce ? 2026 : 1961;
-    function yearAt(p) {
-      for (var i = 1; i < stops.length; i++) {
-        if (p <= stops[i][0]) {
-          var a = stops[i - 1], b = stops[i], k = (p - a[0]) / ((b[0] - a[0]) || 1);
-          k = k * k * (3 - 2 * k);
-          return a[1] + (b[1] - a[1]) * k;
-        }
-      }
-      return 2026;
-    }
+    var sec = odo.closest('[data-draw]') || odo, drums = odo.querySelectorAll('.drum > span');
+    var total = new Date().getFullYear() - (+odo.getAttribute('data-since') || 1961);
+    odo.setAttribute('aria-label', total + ' years: how long our family has been in German car parts');
+    var cur = reduce ? total : 0;
     function paint(v) {
       var pos = [], n = drums.length;
       for (var i = 0; i < n; i++) {               // i = 0 is the units drum
@@ -272,14 +262,14 @@
         pos[i] = p;
       }
       for (var j = 0; j < n; j++) drums[n - 1 - j].style.transform = 'translateY(' + (-pos[j] * 100 / 11).toFixed(3) + '%)';
-      var y = Math.round(v); if (label.textContent !== String(y)) label.textContent = y;
     }
     paint(cur);
     if (reduce) return;
     tasks.push(function () {
       var r = sec.getBoundingClientRect();
       if (r.bottom < 0 || r.top > vh) return;
-      var target = yearAt(progressOf(sec, 0.75, 0.45));
+      var k = clamp(progressOf(sec, 0.75, 0.45) / 0.55, 0, 1);      // full count is reached while the section is still on screen
+      var target = total * (1 - Math.pow(1 - k, 2));
       cur += (target - cur) * 0.12;
       if (Math.abs(target - cur) < 0.01) cur = target;
       paint(cur);
